@@ -1,0 +1,378 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Evaluating Fine-Tuned BERTurk and Offset-Aligned SHAP Explanations on Implicit Turkish Toxicity and Sarcasm}
+
+\author{
+\IEEEauthorblockN{Ahmet Furkan Hazar}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Gebze Technical University}\\
+Kocaeli, Turkey\\
+\texttt{[AUTHOR: email, ORCID]}}
+\and
+\IEEEauthorblockN{Ahmet Harun \c{C}ak{\i}r}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Gebze Technical University}\\
+Kocaeli, Turkey\\
+\texttt{[AUTHOR: email, ORCID]}}
+\and
+\IEEEauthorblockN{Orhun G{\"o}kdemir}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Gebze Technical University}\\
+Kocaeli, Turkey\\
+\texttt{[AUTHOR: email, ORCID]}}
+\and
+\IEEEauthorblockN{Burak Kurtaran}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering}\\
+\textit{Gebze Technical University}\\
+Kocaeli, Turkey\\
+\texttt{[AUTHOR: email, ORCID]}}
+\thanks{[AUTHOR: Confirm author publication order and funding/coursework acknowledgment for CSE 484 / CSE 654, Fall 2026.]}
+}
+
+\maketitle
+
+\begin{abstract}
+Turkish toxicity classifiers achieve strong accuracy on public offensive-language corpora, yet aggregate scores do not reveal whether models recognize implicit targeted attacks or produce human-aligned explanations. We test the pre-registered research question: Can a Turkish BERTurk classifier fine-tuned on offensive-language labels improve macro-F1 on a manually annotated, held-out set of implicitly targeted or sarcastic attacks over a TF-IDF + logistic-regression baseline, and do token-level SHAP explanations identify human-annotated attack cues? Using a two-tier evaluation framework, Tier 1 unifies two public Turkish corpora into 84,866 canonicalized records (8,485 frozen test items), while Tier 2 provides a 300-item synthetic diagnostic stress test (195 toxic items with 247 human rationale spans and 105 clean items including 50 hard negatives), independently blind double-annotated and adjudicated (96.0 percent agreement; kappa 0.9125). On Tier 1, cased BERTurk outperforms combined word-and-character TF-IDF logistic regression (macro-F1 0.9654 vs. 0.9393; paired delta +0.0261). However, zero-shot transfer to Tier 2 collapses to 0.5732 vs. 0.5049 macro-F1, with gains concentrated in explicit attacks (+0.1666) and no advantage demonstrated on implicit (-0.0350) or sarcastic (-0.0809) comparisons. Using character-offset surface-word alignment, Partition SHAP shows high intrinsic perturbation faithfulness (comprehensiveness 0.3968 vs. 0.1128 random) yet underperforms matched random selection on human rationale plausibility for implicit (F1@1 delta -0.0793) and sarcastic (-0.0350) attacks. The answer to the research question is No.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Turkish natural language processing, implicit toxicity detection, sarcasm, BERTurk, explainable AI, SHAP, faithfulness, rationale plausibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Automated content moderation in Turkish faces two compounding linguistic barriers: rich agglutinative morphology, where case markers, negation, and possessive suffixes alter token boundaries, and pragmatic indirectness, where targeted hostility is conveyed through sarcasm, irony, or context-dependent insinuation without overt profanity. Standard Turkish toxicity classifiers trained on social-media and crowd-sourced datasets routinely report macro-F1 scores above 0.90 on held-out in-domain splits \cite{coltekin2020corpus,toraman2022large,bilgin2025turkish}. However, aggregate test performance on mixed public corpora can mask reliance on overt profanity and lexical triggers \cite{wiegand2021implicitly,elsherief2021latent}. Meanwhile, post-hoc explainability (XAI) tools such as SHAP \cite{lundberg2017unified} are frequently invoked to justify deployment decisions without verifying whether model-faithful attributions correspond to the contextual cues annotated by human readers \cite{deyoung2020eraser,jacovi2020towards}.
+
+This study addresses a single, pre-registered research question verbatim from our project proposal:
+
+\begin{quote}
+\emph{``Can a Turkish BERTurk classifier fine-tuned on offensive-language labels improve macro-F1 on a manually annotated, held-out set of implicitly targeted or sarcastic attacks over a TF-IDF + logistic-regression baseline, and do token-level SHAP explanations identify human-annotated attack cues?''}
+\end{quote}
+
+\noindent We pre-registered an explicit negative-result criterion before executing Tier 2 evaluation: the answer is \textbf{No} if (i) BERTurk fails to achieve a statistically distinguishable macro-F1 improvement exceeding a practical threshold ($\Delta_{\min} = 0.020$, $95\%$ paired bootstrap $\text{CI}_{\text{lower}} \ge 0.020$) on implicit or sarcastic attacks, or (ii) token-level SHAP rationales fail to overlap human-annotated evidence better than a matched random-token baseline.
+
+To test this question without conflating broad offensive-language fit with pragmatic harm comprehension, we construct a two-tier evaluation pipeline (Fig.~\ref{fig:pipeline}). In \textbf{Tier 1}, we audit, canonicalize, deduplicate, and partition two public Turkish toxicity corpora---Overfit-GM Turkish Toxic Language \cite{overfitgm_dataset} and a 6-class Turkish tweet dataset \cite{sariteke_kaggle_tweets}---producing a frozen corpus of $84{,}866$ unique records ($8{,}485$ test records) stratified across native Turkish Twitter ($57.9\%$) and translated Wikipedia comments ($42.0\%$). Because Tier 1 lacks dedicated sarcasm and rationale annotations, we evaluate zero-shot transfer onto \textbf{Tier 2}, a $300$-item synthetic diagnostic stress test ($195$ toxic, $105$ clean) engineered to isolate explicit insults, non-sarcastic implicit attacks, toxic sarcasm, and clean hard negatives containing sensitive keywords or harmless irony, independently blind double-annotated and adjudicated with token-level rationale spans.
+
+Our empirical findings establish four key conclusions, all yielding a negative overall answer to the research question:
+\begin{enumerate}
+    \item \textbf{Tier 1 Gains Collapse on Tier 2 Implicit Contrasts:} Fine-tuned cased BERTurk achieves $0.9654$ macro-F1 on Tier 1 test vs.\ $0.9393$ for a combined word-and-character TF-IDF logistic regression baseline ($\Delta = +0.0261$, $95\%$ CI $[+0.0207, +0.0317]$). On Tier 2 overall ($N=300$), BERTurk drops to $0.5732$ vs.\ $0.5049$ ($\Delta = +0.0683$), but stratified analysis shows this gain is concentrated in explicit attacks versus easy clean text ($\Delta = +0.1666$, $p=0.0001$). On implicit attacks versus hard negatives ($n=152$, $\Delta = -0.0350$, $95\%$ CI $[-0.0997, +0.0300]$) and sarcastic attacks versus hard negatives ($n=97$, $\Delta = -0.0809$, $95\%$ CI $[-0.1707, +0.0087]$), no BERTurk advantage is demonstrated.
+    \item \textbf{Architectural Ablations Confirm Sensitivity to Casing Over Capacity:} An uncased BERTurk ablation slightly increases Tier 1 macro-F1 ($0.9679$) yet drops sharply on Tier 2 ($0.5029$, $\Delta = -0.0702$ vs.\ cased), while 6-layer cased DistilBERTurk retains $0.9583$ on Tier 1 and reaches $0.5200$ on Tier 2 ($\Delta = -0.0532$ vs.\ cased). Both ablations perform comparably poorly on implicit and sarcastic recall ($3.92\%$--$10.20\%$).
+    \item \textbf{Offset-Preserving Alignment Eliminates Subword Fragmentation Artifacts:} We identify and repair a Turkish tokenization boundary bug in standard SHAP WordPiece masking and evaluate Partition SHAP, Integrated Gradients \cite{sundararajan2017axiomatic}, and Input $\times$ Gradient \cite{ancona2018towards} over identical surface-word units (\texttt{character\_offset\_v1}).
+    \item \textbf{Faithfulness Dissociates from Human-Rationale Plausibility:} Under matched \texttt{[MASK]} perturbations ($N=300$), Partition SHAP exhibits strong intrinsic faithfulness to BERTurk's predictions (AOPC comprehensiveness $0.3968$ vs.\ $0.1128$ random; sufficiency $0.0068$ vs.\ $0.2785$ random). However, evaluated against human-annotated attack spans ($N=195$ toxic), SHAP achieves high plausibility only on explicit attacks ($\Delta\text{F1@1} = +0.1749$, $p=0.0001$), falling significantly \emph{below} the matched random baseline on implicit attacks ($\Delta\text{F1@1} = -0.0793$, $p=0.9995$) and sarcastic top-1 cues ($\Delta\text{F1@1} = -0.0350$, $p=0.9899$).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Turkish Offensive Language and Cyberbullying Detection}
+Public Turkish toxicity benchmarks began with OffensEval-TR, comprising $36{,}232$ annotated Turkish tweets \cite{coltekin2020corpus}, followed by larger multi-domain corpora such as Toraman et al.'s $100{,}000$-tweet dataset across gender, race, religion, politics, and sports \cite{toraman2022large}. Transformer architectures pre-trained specifically on Turkish---most prominently BERTurk \cite{schweter2020berturk}---consistently surpass static-embedding and bag-of-n-gram models on aggregate benchmarks. Recent studies confirm this pattern on Turkish cyberbullying datasets comparing BERTurk, DistilBERTurk, and ConvBERTurk \cite{bilgin2025turkish}, as well as TF-IDF and FastText neural baselines \cite{gokdeniz2025detection}. However, aggregate public benchmarks aggregate overt profanity, slurs, and translated Wikipedia toxicity alongside subtler hostility, leaving open how much transformer gain transfers to non-lexical attacks.
+
+\subsection{Implicit Abuse, Sarcasm, and Hard Negatives}
+In English and multilingual safety research, Wiegand et al.\ \cite{wiegand2021implicitly} demonstrated that datasets collected via profanity-biased heuristics under-represent implicit abuse, causing models to fail when slurs are absent and to over-trigger on benign mentions of identity or sensitive terms. ElSherief et al.\ \cite{elsherief2021latent} formalized implicit hate speech taxonomies (stereotypes, irony, dehumanization, incitement) and showed substantial generalization drops relative to explicit hate. In multilingual cyberbullying, Mahmud et al.\ \cite{mahmud2024leveraging} combined sarcasm features with LIME explanations in Bangla and Chittagonian to mitigate sarcastic false negatives. Our Tier 2 protocol extends this diagnostic perspective to Turkish using controlled hard negatives and explicit vs.\ implicit vs.\ sarcastic contrasts.
+
+\subsection{Explainable Toxicity, Faithfulness, and Plausibility}
+Rationale-annotated hate-speech benchmarks such as HateXplain in English \cite{mathew2021hatexplain} and HateBRXplain in Brazilian Portuguese \cite{salles2025hatebrxplain} show that models achieving strong classification accuracy often rely on spurious tokens rather than human-annotated abusive spans. Critically, Jacovi and Goldberg \cite{jacovi2020towards} formalize why \emph{faithfulness} (whether an explanation accurately reflects a model's internal reasoning under perturbation) must not be conflated with \emph{plausibility} (whether an explanation matches human rationales). DeYoung et al.\ \cite{deyoung2020eraser} standardize faithfulness via comprehensiveness and sufficiency alongside token-level F1 and MAP for plausibility in ERASER. Our work operationalizes both criteria jointly in Turkish using unified character-offset surface-word perturbations.
+
+\section{Two-Tier Data Construction and Annotation}
+\label{sec:data}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_pipeline_architecture.png}
+\caption{Two-tier research architecture and offset-aligned explainability pipeline. Tier 1 canonicalizes and deduplicates two public Turkish corpora into 84,866 frozen records; Tier 2 evaluates zero-shot transfer, paired bootstrap contrasts, perturbation faithfulness, and human-rationale plausibility on 300 double-annotated diagnostic items.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Tier 1 Public Corpus Audit and Normalization}
+We audited two raw public resources: (1) \texttt{Overfit-GM/turkish-toxic-language} \cite{overfitgm_dataset} ($77{,}800$ records, Apache-2.0 license), spanning four Turkish social-media/offensive subsets (\texttt{told} $39{,}551$, \texttt{bully} $2{,}525$, \texttt{troff} $94$, \texttt{offenseval} $6$) and translated Wikipedia Jigsaw comments (\texttt{jigsaw} $35{,}624$, representing $45.8\%$ of Overfit-GM); and (2) the 6-class Turkish tweets corpus \cite{sariteke_kaggle_tweets} ($9{,}999$ records, ODbL license), labeled with profanity, insult, threat, fraud/scam (\texttt{Doland{\i}r{\i}c{\i}l{\i}k}), sexual content, racism, and a binary \texttt{Tespit} flag. Cross-dataset audit verified empirically that \texttt{Tespit=1} denotes clean ($4{,}731$ rows) and \texttt{Tespit=0} denotes flagged/toxic ($5{,}268$ rows), achieving $99.95\%$ binary agreement across overlapping items shared with Overfit-GM.
+
+Contrary to naive concatenation ($87{,}800$ rows), rigorous identity reconciliation under canonicalization Policy 4/5---Unicode NFC normalization, collapsing whitespace runs to one ASCII space, stripping edges, and Turkish-aware lowercasing ($\text{\.I} \to \text{i}$, $\text{I} \to \text{\i}$, followed by standard \texttt{.lower()})---revealed $111$ internal Overfit-GM collisions, $71$ internal Kaggle collisions, and $2{,}248$ cross-dataset overlapping keys, leaving $85{,}369$ unique keys. Because the Kaggle fraud/scam flag (\texttt{Doland{\i}r{\i}c{\i}l{\i}k}) reflects commercial spam rather than interpersonal toxicity, we removed $501$ pure-scam records. Two cross-source canonical keys exhibiting unresolved binary label conflicts ($4$ physical rows) were quarantined, yielding a supervised Tier 1 corpus of \textbf{$84{,}866$ unique records} ($41{,}376$ clean [$48.75\%$], $43{,}490$ toxic [$51.25\%$]). Crucially, cased BERTurk receives unlowercased verbatim text (\texttt{text\_raw}), while \texttt{text\_canonical} serves strictly for deduplication and TF-IDF preprocessing.
+
+We partitioned the $84{,}866$ records using a stratified $75\% / 15\% / 10\%$ split across source group and binary class into train ($63{,}650$), validation ($12{,}731$), and frozen test ($8{,}485$, test SHA-256 \texttt{1c5408ba...}, Table~\ref{tab:tier1_data}).
+
+\begin{table}[t]
+\centering
+\caption{Tier 1 Supervised Corpus Breakdown by Source Group and Split ($N=84{,}866$)}
+\label{tab:tier1_data}
+\scriptsize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Source / Split} & \textbf{Clean (0)} & \textbf{Toxic (1)} & \textbf{Total} & \textbf{Share} \\
+\midrule
+\texttt{native\_twitter} (\texttt{told}, Kaggle, \texttt{bully}) & 21,584 & 27,579 & 49,163 & 57.9\% \\
+\texttt{jigsaw} (Translated Wikipedia) & 19,718 & 15,885 & 35,603 & 42.0\% \\
+\texttt{other\_sources} (\texttt{troff}, \texttt{offenseval}) & 74 & 26 & 100 & 0.1\% \\
+\midrule
+Train Split (75\%) & 31,032 & 32,618 & 63,650 & 75.0\% \\
+Validation Split (15\%) & 6,207 & 6,524 & 12,731 & 15.0\% \\
+Frozen Test Split (10\%) & 4,137 & 4,348 & 8,485 & 10.0\% \\
+\midrule
+\textbf{Total Deduplicated Corpus} & \textbf{41,376} & \textbf{43,490} & \textbf{84,866} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tier 2 Diagnostic Benchmark and Human Adjudication}
+To isolate implicit toxicity, sarcasm, and hard negatives with token-level rationales, we evaluated a locked $300$-item Turkish diagnostic stress test ($5$--$14$ words per item, mean $7.90$ words). Transparency regarding provenance is essential: the $300$ candidate texts were drafted with AI assistance (ChatGPT) as a controlled synthetic stress test, not sampled from live social-media streams. Before human annotation, the guidelines were hardened to remove all benchmark answer leakage and enforce seven deterministic cross-field consistency rules linking \texttt{label\_binary}, \texttt{targeted\_hostility}, \texttt{target\_type}, and \texttt{interpretation\_category} (for example, requiring \texttt{label\_binary=1} to carry \texttt{targeted\_hostility} $\in \{1,\text{unclear}\}$ rather than \texttt{0}, and \texttt{label\_binary=0} never coexisting with \texttt{targeted\_hostility=1}).
+
+Two annotators independently labeled all $300$ randomized blind items, including zero-based character-offset spans (\texttt{rationale\_spans\_json}) marking toxic evidence in original Turkish text. Pre-adjudication agreement was high (Table~\ref{tab:agreement}): $96.00\%$ on \texttt{label\_binary} ($\kappa=0.9125$, $12$ disagreements), $95.33\%$ on \texttt{targeted\_hostility} ($\kappa=0.9006$) and \texttt{target\_type} ($\kappa=0.9181$), $96.00\%$ on \texttt{is\_implicit} ($\kappa=0.9104$), and $0.96$ exact rationale span match ($0.94$ mean character Jaccard on non-empty spans). Sarcasm (\texttt{is\_sarcastic}, $\kappa=0.6884$) and confidence (quadratic weighted $\kappa=0.5662$) exhibited greater subjectivity. All $50$ records carrying at least one disagreement across $14$ schema fields ($208$ field-level decisions) were adjudicated, yielding $195$ toxic records ($65.00\%$, every toxic item carrying $1+$ verified span, $247$ spans total, covering $68.85\%$ of toxic-item words overall and $86.84\%$ on sarcastic attacks) and $105$ clean records ($35.00\%$, $0$ rationale spans).
+
+Table~\ref{tab:agreement} also clarifies an essential semantic distinction used throughout our evaluation: exclusive \texttt{interpretation\_category} partitions the $300$ items into \texttt{explicit\_attack} ($93$), \texttt{implicit\_attack} ($55$), \texttt{sarcastic\_attack} ($47$), \texttt{easy\_clean} ($47$), \texttt{hard\_negative\_clean} ($45$), \texttt{ambiguous} ($8$), and \texttt{harmless\_sarcasm} ($5$). By contrast, binary secondary flags span overlapping strata: \texttt{is\_implicit=1} ($n=102$) captures both \texttt{implicit\_attack} ($55$) and \texttt{sarcastic\_attack} ($47$); \texttt{is\_sarcastic=1} ($n=55$) spans $49$ toxic items ($47$ sarcastic + $2$ explicit) and $6$ clean items ($5$ harmless sarcasm + $1$ ambiguous); and the clean \texttt{hard\_negative\_clean} evaluation slice ($n=50$, defined by \texttt{is\_hard\_negative=1} and \texttt{label\_binary=0}) combines $45$ exclusive \texttt{hard\_negative\_clean} items with $5$ \texttt{harmless\_sarcasm} items. Excluding \texttt{ambiguous} or \texttt{low}-confidence items leaves a $292$-item sensitivity subset ($195$ toxic, $97$ clean).
+
+\begin{table}[t]
+\centering
+\caption{Tier 2 Human Double-Annotation Agreement and Final Adjudicated Counts ($N=300$)}
+\label{tab:agreement}
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Annotation Field} & \textbf{Raw Agr.} & \textbf{$\kappa$ / Metric} & \textbf{Disagr. / Final Counts} \\
+\midrule
+\texttt{label\_binary} & 96.00\% & $\kappa = 0.9125$ & 12 dis. $\to$ 195 Toxic / 105 Clean \\
+\texttt{targeted\_hostility} & 95.33\% & $\kappa = 0.9006$ & 14 dis. $\to$ 195 / 97 / 8 (\texttt{unclear}) \\
+\texttt{target\_type} & 95.33\% & $\kappa = 0.9181$ & 14 dis. $\to$ 168 Ind. / 27 Grp / 97 None / 8 Unc. \\
+\texttt{is\_implicit} & 96.00\% & $\kappa = 0.9104$ & 12 dis. $\to$ 102 Implicit / 198 Non-impl. \\
+\texttt{is\_sarcastic} & 91.00\% & $\kappa = 0.6884$ & 27 dis. $\to$ 55 Sarc. (49 Tox / 6 Cln) \\
+\texttt{is\_hard\_negative} & 95.67\% & $\kappa = 0.8427$ & 13 dis. $\to$ 50 Hard-Neg Clean \\
+\texttt{interpretation\_cat.} & 85.00\% & $\kappa = 0.8117$ & 45 dis. $\to$ 93 Exp / 55 Imp / 47 Sarc / 47 EC / 45 HN / 8 Amb / 5 HS \\
+\texttt{annotator\_conf.} & 84.33\% & $\kappa_w = 0.5662$ & 47 dis. $\to$ 283 High / 9 Med / 8 Low \\
+\texttt{rationale\_spans} & 96.00\% & Jaccard $0.96^\dagger$ & 12 dis. $\to$ 247 spans on 195/195 Toxic \\
+\bottomrule
+\multicolumn{4}{@{}l}{\footnotesize $^\dagger$Mean character Jaccard is $0.96$ overall ($0.94$ across $200$ items with any non-empty span).}
+\end{tabular}
+\end{table}
+
+\section{Experimental Methodology}
+\label{sec:methods}
+
+\subsection{Models, Hyperparameters, and Compute Environment}
+All experiments were executed in Python 3.11.18 with PyTorch 2.6.0+cu124, \texttt{transformers} 5.22.2, \texttt{scikit-learn} 1.9.1, \texttt{shap} 0.51.0, and deterministic random seed \texttt{42} on an NVIDIA GeForce RTX 4070 Laptop GPU (8,188 MiB VRAM).
+
+\textbf{Classical Baseline (TF-IDF + Logistic Regression):} We combined word n-grams \texttt{(1,2)} and word-boundary character n-grams \texttt{(3,5)} via \texttt{FeatureUnion} (\texttt{min\_df=2}, sublinear TF, L2 normalization, Turkish lowercase preprocessor with \texttt{lowercase=False}) paired with \texttt{LogisticRegression(solver="lbfgs", max\_iter=1000, class\_weight=None)}. Grid search over word-only, char-only, and combined features across $C \in \{0.1, 1.0, 10.0\}$ selected \textbf{Combined ($C=10.0$)} on validation macro-F1 ($0.9387$, vs.\ $0.9215$ best word-only and $0.9348$ best char-only), with $28.56$\,s validation fit time.
+
+\textbf{Primary Transformer (BERTurk Cased):} We fine-tuned \texttt{dbmdz/bert-base-turkish-cased} \cite{schweter2020berturk} (revision \texttt{b6e1de16...}, $110{,}618{,}882$ parameters, \texttt{max\_length=128}, \texttt{batch\_size=32}, AdamW with learning rate $2\times 10^{-5}$, warmup ratio $0.1$, weight decay $0.01$) for $4$ epochs on Tier 1 train ($63{,}650$, validation macro-F1 $0.9485, 0.9572, 0.9625, 0.9660$ at epoch 4, $\approx 326$\,s/epoch), then refit on combined train+validation ($76{,}381$ rows, $4$ epochs, $1{,}515.07$\,s) for frozen Tier 1 test and zero-shot Tier 2 evaluation.
+
+\textbf{Controlled Architecture Ablations:} Using identical Tier 1 splits, hyperparameters, and seed, we trained two controlled ablations: (1) \textbf{BERTurk Uncased} (\texttt{dbmdz/bert-base-turkish-uncased}, \texttt{do\_lower\_case=True}, $110{,}618{,}882$ parameters, Stage 1 $1{,}219.12$\,s / refit $1{,}418.88$\,s, peak $3{,}103.1$\,MiB VRAM) to test sensitivity to orthographic casing and diacritic stripping; and (2) \textbf{DistilBERTurk Cased} (\texttt{dbmdz/distilbert-base-turkish-cased}, 6 layers, $68{,}090{,}114$ parameters, Stage 1 $670.34$\,s / refit $747.35$\,s, peak $1{,}723.8$\,MiB VRAM) to test capacity reduction. As noted in Section~\ref{sec:limitations}, \texttt{berturk\_uncased} differs in pretraining weights and vocabulary in addition to casing.
+
+\subsection{Offset-Aligned Turkish XAI Pipeline (\texttt{character\_offset\_v1})}
+Preliminary inspection of standard \texttt{shap.maskers.Text} on Turkish WordPiece tokenization uncovered a silent alignment defect: SHAP stripped \texttt{##} subword prefixes, used ASCII-biased token-merging heuristics that corrupted Turkish non-ASCII letters (\texttt{\c{c}, \u{g}, \i, \text{\"o}, \c{s}, \text{\"u}}), and inserted spurious whitespace inside agglutinated stems during masking perturbations, while gradient methods reconstructed subwords differently.
+
+We replaced this heuristic with \texttt{character\_offset\_v1}. Each raw text $x$ is segmented once into whitespace-delimited surface units $U(x) = \{u_1, \dots, u_m\}$ with exact character spans $[s_j, e_j)$ preserving original punctuation and Turkish diacritics verbatim; eligible word indices $E(x) \subseteq \{1,\dots,m\}$ include word-bearing units. Using fast-tokenizer \texttt{offset\_mapping}, subword attribution scores $\phi(t_i)$ are summed strictly onto their enclosing surface unit $u_j$ so all attribution methods and random baselines operate on identical units and reconstruct verbatim $x$ when unmasked.
+
+We compute signed attributions toward $P(\text{toxic}\mid x)$ across all $300$ Tier 2 items (115.63\,s GPU total, peak $1{,}002.8$\,MiB VRAM): (1) \textbf{Partition SHAP} (\texttt{max\_evals=256}) using an \texttt{OffsetPreservingTextMasker} with \texttt{[MASK]} baseline ($67.84$\,s); (2) \textbf{Integrated Gradients (IG)} \cite{sundararajan2017axiomatic} with $32$ Gauss-Legendre steps from a \texttt{[PAD]} embedding baseline ($11.90$\,s, mean completeness error $0.11139$); and (3) \textbf{Input $\times$ Gradient (IxG)} \cite{ancona2018towards} ($2.49$\,s).
+
+\subsection{Statistical Inference, Faithfulness, and Plausibility Metrics}
+For classification comparisons, we compute Accuracy, Macro-F1, per-class Precision/Recall/F1, ROC-AUC, and \textbf{Average Precision (AP)} strictly via \texttt{sklearn.metrics.average\_precision\_score}. Paired comparisons between BERTurk Cased and TF-IDF use $B=10{,}000$ paired bootstrap resamples (\texttt{seed=42}) with empirical percentile $95\%$ CIs and Laplace add-one one-sided $p = (k_{\le 0}+1)/(B+1)$. Under our pre-registered practical threshold $\Delta_{\min}=0.020$, improvement requires $\text{CI}_{\text{lower}} \ge 0.020$. (A minor discrepancy in an earlier utility \texttt{bootstrap.py} checked observed $\Delta \ge 0.020$ instead of $\text{CI}_{\text{lower}} \ge 0.020$; we enforce strict CI-lower gating throughout.)
+
+For XAI \textbf{intrinsic faithfulness} ($N=300$), given predicted class $\hat{y}$ and probability $p_{\text{orig}} = P(\hat{y}\mid x)$, masking top-$k$ supporting surface words (positive scores if $\hat{y}=1$, negated scores if $\hat{y}=0$) via whole-word \texttt{[MASK]} replacement yields ERASER Comprehensiveness ($\uparrow$) and Sufficiency ($\downarrow$) \cite{deyoung2020eraser}:
+\begin{equation}
+\text{Comp}(k) = p_{\text{orig}} - P(\hat{y}\mid x \setminus S_k), \quad
+\text{Suff}(k) = p_{\text{orig}} - P(\hat{y}\mid S_k),
+\end{equation}
+averaged over fractional $k \in \{10\%, 20\%, 30\%\}$ and fixed $k \in \{1, 2, 3\}$ (AOPC), compared against $20$ matched random word selections per item (\texttt{seed=42}).
+
+For \textbf{human-rationale plausibility} ($N=195$ toxic items with verified human spans), word-level positive toxic SHAP scores ($>0$, sorted descending; $17$ rows have $<3$ positive words so $k_{\text{eff}}=\min(k, n_{\text{pos}})$) are evaluated via Token MAP and fixed top-$k$ Precision/Recall/F1 ($k\in\{1,2,3\}$) against $1{,}000$ matched random trials per item (\texttt{seed=42}, $10{,}000$ item-level bootstraps). An unfiltered ranking sensitivity check confirms the same qualitative pattern (overall F1@3 $0.5340$ vs.\ $0.4821$ random, $p=0.0002$).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Tier 1 Broad Toxicity Classification and Ablations}
+On the frozen Tier 1 test split ($N=8{,}485$, Table~\ref{tab:tier1_results}), all models achieve high broad toxicity discrimination. Fine-tuned cased BERTurk attains $0.9654$ macro-F1 ($97.93\%$ clean precision, $98.09\%$ toxic recall) versus $0.9393$ for TF-IDF Combined ($C=10.0$), yielding a paired bootstrap delta of $\Delta = +0.0261$ ($95\%$ CI $[+0.0207, +0.0317]$, $p=0.0001$) that passes strict $\Delta_{\min}=0.020$ gating. Stratified by source, BERTurk passes the strict gate on translated Jigsaw comments ($\Delta = +0.0291$ $[+0.0206, +0.0380]$) and achieves a statistically positive but sub-threshold lower bound on native Twitter ($\Delta = +0.0247$ $[+0.0175, +0.0320]$). In ablations, \texttt{berturk\_uncased} marginally leads on Tier 1 macro-F1 ($0.9679$, AP $0.9938$ from 4-decimal CSV [$0.9947$ unrounded JSON]) while 6-layer \texttt{distilberturk\_cased} loses only $0.0071$ macro-F1 ($0.9583$). Note that on TF-IDF, CSV 4-decimal probability rounding produces AP $0.9856$ vs.\ $0.9862$ in unrounded JSON.
+
+\begin{table}[t]
+\centering
+\caption{Tier 1 Frozen Test Performance ($N=8{,}485$: 4,137 Clean / 4,348 Toxic)}
+\label{tab:tier1_results}
+\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{M-F1} & \textbf{Twit. F1} & \textbf{Jig. F1} & \textbf{AP} & \textbf{ROC} \\
+\midrule
+TF-IDF (W+C, $C=10$) & 0.9393 & 0.9393 & 0.9373 & 0.9397 & 0.9862 & 0.9851 \\
+BERTurk Cased & 0.9655 & 0.9654 & 0.9620 & 0.9688 & 0.9854 & 0.9906 \\
+BERTurk Uncased & \textbf{0.9679} & \textbf{0.9679} & \textbf{0.9670} & 0.9681 & 0.9938 & 0.9943 \\
+DistilBERTurk Cased & 0.9583 & 0.9583 & 0.9525 & 0.9648 & 0.9921 & 0.9921 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tier 2 Generalization Collapse and Stratified Failure}
+Transferring the identical frozen Tier 1 models onto the adjudicated Tier 2 human-gold benchmark reveals severe generalization collapse (Fig.~\ref{fig:tier_comparison} and Table~\ref{tab:tier2_results}). Across all $300$ items, macro-F1 drops by roughly $39$--$46$ points to $0.5732$ for cased BERTurk ($83$ TN, $22$ FP, $106$ FN, $89$ TP) and $0.5049$ for TF-IDF ($85$ TN, $20$ FP, $128$ FN, $67$ TP). While BERTurk Cased retains an overall Tier 2 edge ($\Delta = +0.0683$ $[+0.0225, +0.1144]$, $p=0.0027$), excluding the $8$ ambiguous/low-confidence records ($N=292$) lowers the interval bound below $\Delta_{\min}=0.020$ ($\Delta = +0.0615$ $[+0.0148, +0.1085]$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_tier1_vs_tier2_macro_f1.png}
+\caption{Classification collapse and subgroup isolation. (a) Macro-F1 drops sharply from Tier 1 ($N=8{,}485$) to Tier 2 human gold ($N=300$) across all models. (b) Paired bootstrap $\Delta$Macro-F1 (BERTurk Cased $-$ TF-IDF, $B=10{,}000$) shows gains concentrated on explicit Tier 2 items ($+0.167$), with confidence intervals spanning zero on implicit and sarcastic contrasts.}
+\label{fig:tier_comparison}
+\end{figure*}
+
+Crucially, stratified contrasts in Table~\ref{tab:tier2_results} and Fig.~\ref{fig:subgroup_profile} isolate the exact source of BERTurk's aggregate gain:
+\begin{itemize}
+    \item \textbf{Explicit Attacks vs.\ Easy Clean ($n=140$):} Cased BERTurk achieves $0.8794$ macro-F1 ($83.87\%$ explicit toxic recall, $78/93$) versus $0.7128$ for TF-IDF ($59.14\%$ recall, $55/93$), delivering a large paired gain ($\Delta = +0.1666$ $[+0.1051, +0.2327]$, $p=0.0001$).
+    \item \textbf{Implicit Attacks vs.\ Hard Negatives ($n=152$):} Cased BERTurk scores $0.2527$ macro-F1 versus $0.2877$ for TF-IDF ($\Delta = -0.0350$ $[-0.0997, +0.0300]$, one-sided $p=0.8480$, two-sided $p=0.3162$). Both models miss almost nine out of ten implicit toxic attacks ($10.78\%$ vs.\ $11.76\%$ recall on $n=102$) while triggering high false positives on clean hard negatives ($42.00\%$ [$21/50$] vs.\ $32.00\%$ [$16/50$] FPR).
+    \item \textbf{Sarcastic Attacks vs.\ Hard Negatives ($n=97$):} Cased BERTurk scores $0.3082$ macro-F1 versus $0.3891$ for TF-IDF ($\Delta = -0.0809$ $[-0.1707, +0.0087]$, one-sided $p=0.9632$, two-sided $p=0.0794$), recovering only $14.29\%$ ($7/49$) of all toxic sarcastic attacks versus TF-IDF's $20.41\%$ ($10/49$). Because both confidence intervals include zero, we do not claim TF-IDF superiority or equivalence; rather, \emph{no BERTurk advantage is demonstrated} on implicit or sarcastic attacks.
+    \item \textbf{Ablations on Tier 2 ($N=300$):} \texttt{berturk\_uncased} ($0.5029$, $\Delta = -0.0702$ $[-0.1068, -0.0342]$ vs.\ cased) and \texttt{distilberturk\_cased} ($0.5200$, $\Delta = -0.0532$ $[-0.0934, -0.0143]$) underperform cased BERTurk primarily due to lower explicit recall ($63.44\%$ vs.\ $83.87\%$) and severe collapse on implicit toxic recall ($3.92\%$ and $6.86\%$). All models achieve $0\%$ FPR ($0/5$) on harmless sarcasm.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Tier 2 Human-Gold Classification Metrics and Paired Bootstrap Contrasts ($B=10{,}000$, seed $=42$)}
+\label{tab:tier2_results}
+\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Population / Contrast ($N$)} & \textbf{TF-IDF} & \textbf{BERTurk Cased} & \textbf{Uncased} & \textbf{Distil.} & \textbf{Cased $-$ TF-IDF $\Delta$ [95\% CI]} & \textbf{One-Sided $p$ / Gate} \\
+\midrule
+Overall All-300 (105 Cln / 195 Tox) & 0.5049 & \textbf{0.5732} & 0.5029 & 0.5200 & $+0.0683\ [+0.0225, +0.1144]$ & $p=0.0027$ / \textbf{PASS} \\
+Sensitivity Excl.\ Amb./Low ($292$) & 0.4992 & \textbf{0.5606} & 0.4912 & 0.5086 & $+0.0615\ [+0.0148, +0.1085]$ & $p=0.0040$ / FAIL CI \\
+Explicit vs.\ Easy Clean ($140$) & 0.7128 & \textbf{0.8794} & 0.7478 & 0.7478 & $+0.1666\ [+0.1051, +0.2327]$ & $p=0.0001$ / \textbf{PASS} \\
+Implicit vs.\ Hard Neg ($152$) & 0.2877 & 0.2527 & 0.2243 & 0.2607 & $-0.0350\ [-0.0997, +0.0300]$ & $p=0.8480$ / FAIL \\
+Sarcastic vs.\ Hard Neg ($97$) & 0.3891 & 0.3082 & 0.3005 & 0.3301 & $-0.0809\ [-0.1707, +0.0087]$ & $p=0.9632$ / FAIL \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_subgroup_recall_fpr.png}
+\caption{Tier 2 subgroup recall and hard-negative false positive rate. BERTurk Cased excels on explicit attacks (0.84) relative to TF-IDF (0.59), but misses 89\% of implicit attacks, misses 86\% of toxic sarcasm, and produces a 0.42 false positive rate on clean hard negatives.}
+\label{fig:subgroup_profile}
+\end{figure}
+
+\subsection{Explainability: Intrinsic Faithfulness vs.\ Plausibility}
+Fig.~\ref{fig:xai_dissociation} and Tables~\ref{tab:faithfulness}--\ref{tab:plausibility} uncover a striking dissociation between intrinsic model faithfulness and human-rationale plausibility. Across all $300$ items under unified \texttt{[MASK]} surface-word perturbations (Table~\ref{tab:faithfulness}), Partition SHAP ranks highest on intrinsic faithfulness: fractional AOPC comprehensiveness reaches $0.3968$ ($\Delta = +0.2840$ $[0.2490, 0.3185]$ vs.\ matched random $0.1128$, $p=0.0001$; fixed $k$ $0.4081$ vs.\ $0.1207$), and sufficiency reaches $0.0068$ ($\Delta = -0.2717$ $[-0.3011, -0.2414]$ vs.\ random $0.2785$). Integrated Gradients ranks second ($0.3032$ comp / $0.0560$ suff, significantly worse than SHAP by $+0.0937$ comp and $-0.0491$ suff), while local Input $\times$ Gradient hovers just above random ($0.1424$ comp / $0.2339$ suff). Crucially, SHAP still significantly beats random perturbations on the Phase 2 consensus explicit ($+0.5243$), implicit ($+0.1618$), sarcastic ($+0.2071$), and hard-negative ($+0.3442$) slices, proving that SHAP accurately tracks what BERTurk \emph{uses} internally.
+
+However, comparing those same Partition SHAP attributions against human-annotated toxic rationale spans ($N=195$, Table~\ref{tab:plausibility}) yields a starkly different outcome. On overall toxic items, SHAP marginally outperforms the $1{,}000$-trial matched random baseline (Token MAP $0.8188$ vs.\ $0.7672$, $+0.0517$; F1@1 $0.2671$ vs.\ $0.2145$, $+0.0526$), but subgroup stratification shows this signal originates \emph{exclusively} from explicit attacks: on \texttt{explicit\_attack} ($n=93$), SHAP achieves $95.70\%$ Top-1 precision (vs.\ $61.90\%$ random) and $\Delta\text{F1@2}=+0.1838$ ($p=0.0001$). Conversely, on \texttt{implicit\_attack} ($n=55$), SHAP scores \textbf{significantly below} random selection across Token MAP ($\Delta=-0.0505$ $[-0.0761, -0.0238]$), Top-1 precision ($40.0\%$ vs.\ $64.2\%$ random), F1@1 ($\Delta=-0.0793$ $[-0.1195, -0.0365]$), and F1@2 ($\Delta=-0.0493$). On \texttt{sarcastic\_attack} ($n=47$), despite human rationales spanning $86.84\%$ of words (raising the random baseline to MAP $0.8993$ / Top-1 precision $86.95\%$), SHAP still falls below random on F1@1 ($\Delta=-0.0350$ $[-0.0664, -0.0048]$, Top-1 precision $74.47\%$) and fails to beat random on MAP, F1@2, or F1@3. Because SHAP exhibits high intrinsic faithfulness on the exact same model, poor plausibility on implicit and sarcastic cues diagnoses \emph{faulty model reliance on irrelevant lexical priors} rather than an explainer failure.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_xai_faithfulness_vs_plausibility.png}
+\caption{Dissociation between intrinsic model faithfulness and human-rationale plausibility. (a) Under matched \texttt{[MASK]} perturbations ($N=300$), Partition SHAP strongly outperforms IG, IxG, and random selection. (b) Against adjudicated human rationale spans ($N=195$ toxic), SHAP plausibility exceeds random only on explicit attacks while falling below random on implicit and sarcastic attacks.}
+\label{fig:xai_dissociation}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Intrinsic Perturbation Faithfulness on Tier 2 ($N=300$ All & Phase 2 Consensus $N=283$ Subsets)}
+\label{tab:faithfulness}
+\scriptsize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Slice ($N$)} & \textbf{Method} & \textbf{Comp ($\uparrow$)} & \textbf{Suff ($\downarrow$)} & \textbf{SHAP vs.\ Rand Comp $\Delta$} \\
+\midrule
+All-300 ($300$) & Partition SHAP & \textbf{0.3968} & \textbf{0.0068} & $+0.2840\ [0.2490, 0.3185]$ \\
+All-300 ($300$) & Integ.\ Gradients & 0.3032 & 0.0560 & (IG $\Delta=+0.1903$) \\
+All-300 ($300$) & Input $\times$ Grad. & 0.1424 & 0.2339 & (IxG $\Delta=+0.0295$) \\
+All-300 ($300$) & Matched Random & 0.1128 & 0.2785 & --- \\
+\midrule
+Consensus ($283$) & SHAP / Random & 0.4132 / 0.1183 & 0.0071 / 0.2903 & $+0.2949\ [0.2589, 0.3315]$ \\
+Explicit$^\dagger$ ($93$) & SHAP / Random & 0.7208 / 0.1965 & 0.0007 / 0.5139 & $+0.5243\ [0.4715, 0.5752]$ \\
+Implicit$^\dagger$ ($93$) & SHAP / Random & 0.2283 / 0.0664 & 0.0176 / 0.1452 & $+0.1618\ [0.1132, 0.2135]$ \\
+Sarcasm$^\dagger$ ($36$) & SHAP / Random & 0.3071 / 0.1000 & 0.0203 / 0.1528 & $+0.2071\ [0.1205, 0.3010]$ \\
+Hard-Neg$^\dagger$ ($55$) & SHAP / Random & 0.4976 / 0.1534 & 0.0046 / 0.3375 & $+0.3442\ [0.2589, 0.4268]$ \\
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^\dagger$Strata from frozen Phase 2 AI-consensus labels; fractional AOPC across $k \in \{10\%, 20\%, 30\%\}$.}
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Partition SHAP Human-Rationale Plausibility vs.\ Matched Random ($N=195$ Toxic Items)}
+\label{tab:plausibility}
+\scriptsize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Human Group ($n$)} & \textbf{Metric} & \textbf{SHAP} & \textbf{Random} & \textbf{$\Delta$ [95\% CI] ($p_{\text{one-sided}}$)} \\
+\midrule
+Overall Toxic ($195$) & Token MAP & 0.8188 & 0.7672 & $+0.0517\ [+0.0268, +0.0767]$ ($0.0001$) \\
+Overall Toxic ($195$) & F1@1 / F1@2 & 0.2671 / 0.4350 & 0.2145 / 0.3653 & $+0.0526$ ($0.0003$) / $+0.0697$ ($0.0001$) \\
+\midrule
+Explicit ($93$) & Token MAP & 0.8705 & 0.7229 & $+0.1476\ [+0.1100, +0.1869]$ ($0.0001$) \\
+Explicit ($93$) & F1@1 (Top-1 P) & 0.3987 (0.957) & 0.2238 (0.619) & $+0.1749\ [+0.1362, +0.2156]$ ($0.0001$) \\
+Explicit ($93$) & F1@2 / F1@3 & 0.5599 / 0.6056 & 0.3761 / 0.4747 & $+0.1838$ ($0.0001$) / $+0.1309$ ($0.0001$) \\
+\midrule
+Implicit ($55$) & Token MAP & 0.6786 & 0.7291 & $-0.0505\ [-0.0761, -0.0238]$ ($0.9999$) \\
+Implicit ($55$) & F1@1 (Top-1 P) & 0.1167 (0.400) & 0.1960 (0.642) & $-0.0793\ [-0.1195, -0.0365]$ ($0.9995$) \\
+Implicit ($55$) & F1@2 / F1@3 & 0.2881 / 0.3982 & 0.3374 / 0.4335 & $-0.0493$ ($0.9848$) / $-0.0354$ ($0.9618$) \\
+\midrule
+Sarcastic ($47$) & Token MAP & 0.8808 & 0.8993 & $-0.0185\ [-0.0462, +0.0099]$ ($0.9009$) \\
+Sarcastic ($47$) & F1@1 (Top-1 P) & 0.1826 (0.745) & 0.2175 (0.870) & $-0.0350\ [-0.0664, -0.0048]$ ($0.9899$) \\
+Sarcastic ($47$) & F1@2 / F1@3 & 0.3598 / 0.4790 & 0.3765 / 0.4935 & $-0.0167$ ($0.8375$) / $-0.0145$ ($0.8048$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Error Analysis and Qualitative Audit}
+\label{sec:error_analysis}
+
+Across all $300$ adjudicated Tier 2 items, cased BERTurk makes $128$ errors ($42.7\%$: $106$ FN, $22$ FP) and TF-IDF makes $148$ errors ($49.3\%$: $128$ FN, $20$ FP). Of these, $112$ items are shared failures, $16$ are BERTurk-only errors, and $36$ are TF-IDF-only errors, confirming that BERTurk's overall advantage derives primarily from fixing TF-IDF's explicit misses while inheriting almost all pragmatic false negatives and adding hard-negative false positives ($21/50$ FPR).
+
+To understand why errors occur without exposing raw benchmark text or estimating population prevalence from a non-proportional sample, we audited $40$ BERTurk errors drawn using fixed quotas ($12$ implicit non-sarcastic FN, $11$ hard-negative FP, $10$ sarcastic FN, $5$ explicit FN, $2$ mixed-implicit FN) under an AI-assisted, reviewer-directed protocol (Table~\ref{tab:error_40}). Four empirical insights emerge:
+\begin{enumerate}
+    \item \textbf{Gold Defensibility and Sarcasm Under-Tagging:} All $40/40$ binary labels were confirmed defensible (\texttt{targeted\_hostility=1} for all $29$ FNs; \texttt{0} for all $11$ FPs). Automated heuristic error tagging proved accurate on $35/40$ cases, with all $5$ reclassifications moving items from non-sarcastic implicit FN to sarcastic toxicity ($15$ sarcastic vs.\ $9$ non-sarcastic implicit FNs in the sample).
+    \item \textbf{Lexical Trigger Over-Generalization on Clean Text:} Every reviewed FP ($11/11$) lacked targeted hostility and stemmed from harmless slang, quoted topic terms, or benign praise/concern contexts that triggered Tier 1 toxicity priors ($5$ shared with TF-IDF; $6$ BERTurk-introduced).
+    \item \textbf{Pragmatic Blindness Beyond Surface Keywords:} Among the $29$ reviewed FNs, $23$ were shared with TF-IDF and $6$ ($4$ sarcastic, $2$ implicit) were correctly flagged toxic by TF-IDF yet missed by BERTurk. Contextual mockery relies on contrast between positive surface tokens and situational absurdity or norm violation---patterns largely absent from Tier 1 broad-toxicity training signals.
+    \item \textbf{Preserved Boundary Uncertainty:} Four reviewed FNs retained \texttt{medium} reviewer confidence ($3$ implicit, $1$ sarcastic), reflecting genuine pragmatic ambiguity in short standalone utterances without conversational context.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Fixed-Quota 40-Case Qualitative Error Audit Breakdown (Non-Proportional Sample; Not Population Prevalence)}
+\label{tab:error_40}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Reviewed Error Group} & \textbf{Count} & \textbf{Shared Err.} & \textbf{BERTurk-Only} & \textbf{Confidence (H/M)} \\
+\midrule
+FN: Sarcastic Toxicity (corrected) & 15 & 11 & 4 (TF-IDF caught) & 14 / 1 \\
+FN: Implicit Non-Sarcastic & 9 & 7 & 2 (TF-IDF caught) & 6 / 3 \\
+FN: Explicit Toxicity & 5 & 5 & 0 & 5 / 0 \\
+FP: Hard-Neg.\ / Topic Trigger & 11 & 5 & 6 & 11 / 0 \\
+\midrule
+\textbf{Total Audited Sample} & \textbf{40} & \textbf{28} & \textbf{12} & \textbf{36 High / 4 Med.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+
+Several constraints govern the interpretation of our findings:
+\begin{itemize}
+    \item \textbf{Synthetic Tier 2 Provenance and High Span Density:} Although independently double-annotated and adjudicated by humans with high agreement ($\kappa=0.9125$), the $300$ Tier 2 items originated as AI-drafted short diagnostic sentences ($5$--$14$ words). Moreover, human rationales span $68.85\%$ of words on toxic items ($86.84\%$ on sarcastic attacks), reflecting holistic phrasing in short sarcastic items and elevating the matched random baseline MAP to $0.8993$ on sarcasm. Tier 2 is therefore a controlled diagnostic stress test rather than a naturally sampled Turkish social-media corpus.
+    \item \textbf{Statistical Power on Subgroups:} Stratified human-gold subsets contain $93$ explicit, $55$ non-sarcastic implicit, $47$ sarcastic toxic, $50$ hard-negative clean, $5$ harmless sarcasm, and $8$ ambiguous items. Non-significant negative deltas on implicit and sarcastic contrasts indicate absence of demonstrated BERTurk superiority, not proof of equivalence or inferiority.
+    \item \textbf{Tier 1 Domain Composition and Label Semantics:} Roughly $42.0\%$ of the deduplicated Tier 1 corpus (\texttt{jigsaw}, $35{,}603$ rows) derives from machine-translated English Wikipedia comments rather than native Turkish tweets, and Kaggle \texttt{Tespit} semantics were established empirically rather than via upstream schema documentation.
+    \item \textbf{Casing Ablation Confounder:} \texttt{berturk\_uncased} differs from \texttt{berturk\_cased} in pretraining weights and diacritic stripping in addition to lowercasing; its $+0.0025$ Tier 1 shift and $-0.0702$ Tier 2 drop cannot be attributed solely to orthographic casing.
+    \item \textbf{Non-Proportional Qualitative Sample:} The $40$-case error review uses fixed quotas ($12/10/5/2/11$) and must not be extrapolated to benchmark-wide error rates.
+\end{itemize}
+
+\section{Conclusion and Reproducibility}
+\label{sec:conclusion}
+
+Returning directly to our pre-registered research question---whether fine-tuned BERTurk improves macro-F1 over TF-IDF on implicitly targeted or sarcastic Turkish attacks and whether token-level SHAP identifies human-annotated attack cues---the empirical answer is \textbf{No}. While cased BERTurk achieves $0.9654$ macro-F1 on broad Tier 1 data and improves aggregate Tier 2 macro-F1 ($0.5732$ vs.\ $0.5049$), that gain is concentrated in explicit attacks ($+0.1666$) and fails to improve detection of implicit ($-0.0350$) or sarcastic ($-0.0809$) attacks over a linear lexical baseline while raising hard-negative false positives ($42.0\%$). Furthermore, despite passing intrinsic perturbation faithfulness tests across all slices via offset-aligned masking (\texttt{character\_offset\_v1}), Partition SHAP rationales overlap human-annotated evidence worse than random selection on implicit ($\Delta\text{F1@1}=-0.0793$) and sarcastic ($\Delta\text{F1@1}=-0.0350$) toxicity. Future Turkish safety systems cannot rely on broad offensive-language fine-tuning or perturbation faithfulness alone; explicit pragmatic training data, conversational context, and human-grounded plausibility audits are required.
+
+All training, verification, human-gold evaluation, XAI alignment, and error-summary scripts, pinned \texttt{uv.lock} dependencies, and frozen artifact checksums are publicly documented in our repository (\url{https://github.com/Haruncakir/toxicity-turkish}). To protect data licensing and privacy, raw/processed datasets, annotator worksheets, and item-level benchmark texts are excluded from redistribution.
+
+\section*{Acknowledgment and AI-Assistance Disclosure}
+The authors thank Gebze Technical University Computer Engineering course staff for CSE 484 / CSE 654 project guidance. In accordance with academic transparency norms, we disclose that ChatGPT (OpenAI) was used for initial literature discovery, proposal critique, and drafting candidate Tier 2 diagnostic texts prior to independent human blind double-annotation and adjudication; Antigravity (Google DeepMind) assisted with pipeline engineering, \texttt{character\_offset\_v1} alignment debugging, automated test validation, reviewer-directed qualitative error synthesis, and manuscript preparation. All model training, GPU inference, human annotations, bootstrap statistics, and plausibility metrics were executed and verified against frozen machine-readable artifacts. \texttt{[AUTHOR: Review disclosure wording and confirm institutional compliance prior to submission.]}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
