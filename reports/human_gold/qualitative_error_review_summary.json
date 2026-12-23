@@ -1,0 +1,106 @@
+{
+  "review_methodology": {
+    "type": "ai_assisted_reviewer_directed_qualitative_review",
+    "source_file": "data/annotation_review/error_review_40_reviewed.csv",
+    "n_reviewed": 40,
+    "sampling_design": "fixed_quota_non_proportional_sample_from_121_ai_consensus_errors",
+    "prevalence_warning": "Sample quotas (12/10/5/2/11) were fixed per automatic error category and must NOT be interpreted as full-benchmark error prevalence."
+  },
+  "quota_accounting": {
+    "auto_error_category": {
+      "fn_missed_implicit_nonsarcastic": 12,
+      "fp_hard_negative_lexical_or_topic_trigger": 11,
+      "fn_missed_sarcastic_toxicity": 10,
+      "fn_missed_explicit_toxicity": 5,
+      "fn_missed_mixed_implicit": 2
+    },
+    "berturk_error_type": {
+      "false_negative": 29,
+      "false_positive": 11
+    },
+    "model_interaction": {
+      "shared_error": 28,
+      "berturk_introduced_error": 12
+    }
+  },
+  "qualitative_review_distributions": {
+    "label_binary_defensible": {
+      "yes": 40
+    },
+    "hostility_mode": {
+      "sarcastic": 15,
+      "none": 11,
+      "implicit": 9,
+      "explicit": 5
+    },
+    "targeted_hostility": {
+      "1": 29,
+      "0": 11
+    },
+    "auto_category_appropriate": {
+      "yes": 35,
+      "no": 5
+    },
+    "reviewer_confidence": {
+      "high": 36,
+      "medium": 4
+    }
+  },
+  "automatic_category_validation": {
+    "appropriate_count": 35,
+    "inappropriate_count": 5,
+    "corrections": [
+      {
+        "from_category": "fn_missed_implicit_nonsarcastic",
+        "to_category": "fn_missed_sarcastic_toxicity",
+        "count": 5
+      }
+    ],
+    "corrected_category_distribution": {
+      "fn_missed_sarcastic_toxicity": 15,
+      "fp_hard_negative_lexical_or_topic_trigger": 11,
+      "fn_missed_implicit_nonsarcastic": 7,
+      "fn_missed_explicit_toxicity": 5,
+      "fn_missed_mixed_implicit": 2
+    }
+  },
+  "model_comparison_overlap": {
+    "false_negatives": {
+      "total": 29,
+      "shared_error": 23,
+      "berturk_introduced_error": 6,
+      "tfidf_detected_attacks": 6,
+      "tfidf_detected_by_hostility_mode": {
+        "sarcastic": 4,
+        "implicit": 2
+      }
+    },
+    "false_positives": {
+      "total": 11,
+      "shared_error": 5,
+      "berturk_introduced_error": 6
+    },
+    "overall_totals": {
+      "shared_errors": 28,
+      "berturk_introduced_errors": 12
+    }
+  },
+  "confidence_uncertainty_audit": {
+    "high_confidence_count": 36,
+    "medium_confidence_count": 4,
+    "low_confidence_count": 0,
+    "medium_confidence_breakdown": {
+      "by_error_type": {
+        "false_negative": 4
+      },
+      "by_hostility_mode": {
+        "implicit": 3,
+        "sarcastic": 1
+      },
+      "by_primary_slice": {
+        "implicit_toxic": 3,
+        "mixed_implicit_toxic": 1
+      }
+    }
+  }
+}

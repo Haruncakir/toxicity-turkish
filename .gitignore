@@ -74,8 +74,10 @@ logs/
 tmp/
 reports/mid_project/slides_png/
 
-# Old legacy presentation
+# Old legacy presentations (root drafts superseded by presentation_final/)
 Explainable_Turkish_Implicit_Toxicity_Detection_(2).pptx
+/Team07_Final.pdf
+/Team07_Final.pptx
 
 # OS Specific
 .DS_Store
