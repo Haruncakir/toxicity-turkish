@@ -47,6 +47,27 @@ BERTURK_MODELS_DIR = MODELS_DIR / "berturk"
 BERTURK_SELECTED_MODEL_DIR = BERTURK_MODELS_DIR / "selected_model"
 BERTURK_REPORTS_DIR = REPORTS_DIR / "berturk"
 
+# Tier 2 diagnostic benchmark paths
+TIER2_DIR = DATA_DIR / "tier2"
+TIER2_NUMBERS_PATH = REPO_ROOT / "shap.numbers"
+TIER2_RAW_CSV_PATH = TIER2_DIR / "tier2_annotations_raw.csv"
+TIER2_LOCKED_PARQUET_PATH = TIER2_DIR / "tier2_locked.parquet"
+TIER2_LOCKED_CSV_PATH = TIER2_DIR / "tier2_locked.csv"
+TIER2_MANIFEST_PATH = TIER2_DIR / "tier2_manifest.json"
+TIER2_CHECKSUM_PATH = TIER2_DIR / "tier2_checksum.sha256"
+TIER2_MEMBERSHIP_PATH = TIER2_DIR / "tier2_membership.sha256"
+TIER2_REPORTS_DIR = REPORTS_DIR / "tier2"
+TIER2_XAI_REPORTS_DIR = TIER2_REPORTS_DIR / "xai"
+
+# Architecture ablation & final synthesis paths
+ABLATIONS_MODELS_DIR = MODELS_DIR / "ablations"
+ABLATIONS_REPORTS_DIR = REPORTS_DIR / "ablations"
+FINAL_REPORTS_DIR = REPORTS_DIR / "final"
+FINAL_FIGURES_DIR = FINAL_REPORTS_DIR / "figures"
+
+# Repository metadata
+GITHUB_REPO_URL = "https://github.com/Haruncakir/toxicity-turkish"
+
 # Statistical evaluation thresholds
 MEANINGFUL_DIFFERENCE_DELTA = 0.020
 

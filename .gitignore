@@ -24,24 +24,39 @@ htmlcov/
 # Jupyter Notebook Caches
 .ipynb_checkpoints/
 
-# Data and Datasets (Exclude raw and processed heavy datasets)
+# Data and Datasets (Exclude raw, processed, Tier 2 text datasets, and human annotation data)
 data/raw/
 data/interim/
 data/downloads/
+data/tier2/
+data/annotation_review/
 data/processed/*.parquet
 *.parquet
 *.xlsx
 *.tar.gz
 *.zip
 
+# Teammate reference archive & unreviewed external assets
+external/
+
+# Prediction-level text dumps and XAI raw attribution files
+reports/ablations/*_predictions.csv
+reports/tier2/*_predictions.csv
+reports/tier2/berturk_tier2_errors_40.csv
+reports/tier2/tier2_data_audit.json
+reports/tier2/xai/*.jsonl
+reports/tier2/xai/smoke_test/
+*.jsonl
+
 # Preserve metadata, checksums, and lockfiles
 !data/metadata/
 !data/processed/*.json
 !data/processed/*.sha256
 
-# Large Model Weights & Checkpoints (Exclude heavy binaries)
+# Large Model Weights & Checkpoints (Exclude heavy binaries and ablation model dumps)
 checkpoints/
 models/checkpoints/
+models/ablations/
 runs/
 wandb/
 *.safetensors
