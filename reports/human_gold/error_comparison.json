@@ -1,0 +1,50 @@
+{
+  "all_300_human_errors": {
+    "berturk_cased_errors": 128,
+    "berturk_cased_fn": 106,
+    "berturk_cased_fp": 22,
+    "tfidf_combined_errors": 148,
+    "tfidf_combined_fn": 128,
+    "tfidf_combined_fp": 20,
+    "shared_errors": 112,
+    "berturk_only_errors": 16,
+    "tfidf_only_errors": 36,
+    "human_gold_vs_old_ai_label_changes_on_consensus": 0
+  },
+  "consensus_283_transitions": {
+    "berturk_cased": {
+      "n_consensus": 283,
+      "old_ai_errors": 121,
+      "new_human_errors_on_old_consensus": 121,
+      "corrected_errors_ai_err_to_human_correct": 0,
+      "remaining_errors_both_err": 121,
+      "newly_exposed_errors_ai_ok_to_human_err": 0
+    },
+    "tfidf_combined": {
+      "n_consensus": 283,
+      "old_ai_errors": 140,
+      "new_human_errors_on_old_consensus": 140,
+      "corrected_errors_ai_err_to_human_correct": 0,
+      "remaining_errors_both_err": 140,
+      "newly_exposed_errors_ai_ok_to_human_err": 0
+    }
+  },
+  "error_review_40_audit": {
+    "n_rows": 40,
+    "old_ai_label_errors_in_sample": 40,
+    "human_gold_still_berturk_error": 40,
+    "human_gold_corrected_to_berturk_correct": 0,
+    "human_gold_vs_old_ai_label_reclassified": 0,
+    "human_review_pending_counts_out_of_40": {
+      "label_binary_defensible": 40,
+      "hostility_mode": 40,
+      "targeted_hostility": 40,
+      "auto_category_appropriate": 40,
+      "alternative_category": 40,
+      "explanation": 40,
+      "reviewer_confidence": 40,
+      "reviewer_notes": 40
+    },
+    "sampling_warning": "Fixed-quota non-proportional sample (12/10/5/2/11) of old 121 AI-consensus errors; human review columns remain blank/pending."
+  }
+}

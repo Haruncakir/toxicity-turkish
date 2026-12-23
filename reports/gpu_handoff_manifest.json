@@ -1,0 +1,232 @@
+{
+  "generated_at": "2026-12-23T14:32:27.327930+00:00",
+  "file_count": 45,
+  "total_bytes": 10379713,
+  "files": [
+    {
+      "path": "reports/tier2/berturk_tier2_errors_40.csv",
+      "size_bytes": 8936,
+      "sha256": "9ee4abeb2a03127fee3db445c6dbee7051ed8015b7988ead2ef65e202e16b175"
+    },
+    {
+      "path": "reports/tier2/berturk_tier2_metrics.json",
+      "size_bytes": 5398,
+      "sha256": "497764c8e8f0ab4c79381d62dd7123bbb39c2a0470d2cc740dc6db5979359066"
+    },
+    {
+      "path": "reports/tier2/berturk_tier2_predictions.csv",
+      "size_bytes": 61172,
+      "sha256": "59ae32e133df616012f2fd3b6407a1940f175ea1bb7c6db766092c0d3e3871cc"
+    },
+    {
+      "path": "reports/tier2/tfidf_tier2_metrics.json",
+      "size_bytes": 5303,
+      "sha256": "8db90aa2f72b2bd14b8e5a256b1e134517131ca7f3734d3d7ec59c974145eb59"
+    },
+    {
+      "path": "reports/tier2/tfidf_tier2_predictions.csv",
+      "size_bytes": 45465,
+      "sha256": "5618aa2f82e3dcfd60fa54c6f56d41a51045bf07b75a3e3a2f3442d26b937f6d"
+    },
+    {
+      "path": "reports/tier2/tier2_data_audit.json",
+      "size_bytes": 4283,
+      "sha256": "7e7018ffbbcd358c5c8a1161ef5800300748719339377fb20dbc043efae41fd7"
+    },
+    {
+      "path": "reports/tier2/tier2_paired_bootstrap.json",
+      "size_bytes": 2372,
+      "sha256": "c461513db4849c09439797afb3ad4366c27a2c8e475d3e279a806d46db55dc09"
+    },
+    {
+      "path": "reports/tier2/xai/faithfulness_summary.json",
+      "size_bytes": 809790,
+      "sha256": "1a0bdaa66f84305d1c55c7933a4f472dd80e5faa14d967bbd2567efb87c70284"
+    },
+    {
+      "path": "reports/tier2/xai/input_x_gradient_attributions.jsonl",
+      "size_bytes": 307812,
+      "sha256": "ccc7adaef25014f571021cfabcff8c79a3ea095036ca81aa7d4830a226e3d866"
+    },
+    {
+      "path": "reports/tier2/xai/integrated_gradients_attributions.jsonl",
+      "size_bytes": 325364,
+      "sha256": "8865dcd47fc36b274cc32aafc19f9e65c9fb8453b794bb457520bd78f664277a"
+    },
+    {
+      "path": "reports/tier2/xai/partition_shap_attributions.jsonl",
+      "size_bytes": 317477,
+      "sha256": "540e9ab0dd7017bc4c34e3081b6c36f665b221a289f785c63cfc9a9a7511f7b7"
+    },
+    {
+      "path": "reports/tier2/xai/smoke_test/smoke_test_summary.json",
+      "size_bytes": 4162,
+      "sha256": "d2946fa6ac01aa4a6eff76ce7a307ab4104ac50d57d6f935f8564b9350ace816"
+    },
+    {
+      "path": "reports/tier2/xai/xai_runtime_metadata.json",
+      "size_bytes": 360,
+      "sha256": "01e69db9b227b743281a348c1b8f59660ffd2179cfa97703e59033246a376205"
+    },
+    {
+      "path": "reports/ablations/ablation_summary.json",
+      "size_bytes": 46227,
+      "sha256": "7bec9b93a43841a5ba5a8e6a5c17e1aeabd62f76ab93b483d97194e03aab5317"
+    },
+    {
+      "path": "reports/ablations/berturk_uncased_report.json",
+      "size_bytes": 20105,
+      "sha256": "b64ff9e6b7ec42438f1558c1dc2c54108cb6637418f272c2f8bbe86cc8d8e35f"
+    },
+    {
+      "path": "reports/ablations/berturk_uncased_tier1_predictions.csv",
+      "size_bytes": 2516986,
+      "sha256": "7387f56283ab17cfc318e810cbe4f21c7b7ad2783136315bd458adc248e32adc"
+    },
+    {
+      "path": "reports/ablations/berturk_uncased_tier2_predictions.csv",
+      "size_bytes": 34790,
+      "sha256": "aba7ea01e80d8f955d25568964214d28eeb0b271cfb0e5714327e71380271442"
+    },
+    {
+      "path": "reports/ablations/distilberturk_cased_report.json",
+      "size_bytes": 20145,
+      "sha256": "8677b009bc3e31f4895781028658d4324006389baf6e178b372e7bed348c128f"
+    },
+    {
+      "path": "reports/ablations/distilberturk_cased_tier1_predictions.csv",
+      "size_bytes": 2522813,
+      "sha256": "357727766ae0a53dac6d6d8b1c9facbf4a08014757642a011a1675d20033717d"
+    },
+    {
+      "path": "reports/ablations/distilberturk_cased_tier2_predictions.csv",
+      "size_bytes": 34874,
+      "sha256": "76a725b6c2a342fa79ad99433bd949b35cbde9aeae943bbd91e3caabcab2f504"
+    },
+    {
+      "path": "reports/berturk/berturk_report.md",
+      "size_bytes": 18241,
+      "sha256": "c1d1c47cd87c1dea3ae2ac447e6b164f454c43b6c4b55fd452f08bc508bc2075"
+    },
+    {
+      "path": "reports/berturk/model_comparison.png",
+      "size_bytes": 119050,
+      "sha256": "56bf40ce257b8ccd59db8428e70ef50ea9d6c348646a9cdd51139226ec7ca238"
+    },
+    {
+      "path": "reports/berturk/paired_bootstrap.json",
+      "size_bytes": 1404,
+      "sha256": "746a21b0b1b6e9e2614dae2722806d9734ac42b99851a8c08ccedff18ada0c2b"
+    },
+    {
+      "path": "reports/berturk/source_slice_metrics.json",
+      "size_bytes": 4182,
+      "sha256": "5114779770da5e05723e8a111302028e850d3b0dbfdc4a814eb728811c1ef263"
+    },
+    {
+      "path": "reports/berturk/test_predictions.csv",
+      "size_bytes": 2601994,
+      "sha256": "ed47a0fb35f907c28b502cb4859030b218e41055c96123ebb8e8250734c21011"
+    },
+    {
+      "path": "reports/berturk/test_results.json",
+      "size_bytes": 688,
+      "sha256": "a5a342bfee091c9741c644a09fc7dd0d7e11c7e5a14bda9a04b773e301fb4754"
+    },
+    {
+      "path": "reports/berturk/training_curves.png",
+      "size_bytes": 196431,
+      "sha256": "001f157873deed7bb78ecdcaaadae321f8d90938abda424eb43cb8f4397aeb40"
+    },
+    {
+      "path": "reports/berturk/training_history.json",
+      "size_bytes": 1851,
+      "sha256": "7fbe10ae06f2d0517254d35c19be80b641ada7ad0a34fa31308e33006b81bea4"
+    },
+    {
+      "path": "reports/berturk/validation_errors.csv",
+      "size_bytes": 9461,
+      "sha256": "2b5c000f42089cd4b5a976bd06dd911b89101548444d29cc355928de2b8154a6"
+    },
+    {
+      "path": "reports/berturk/validation_results.json",
+      "size_bytes": 2339,
+      "sha256": "80348abd0f01bb83586a7b12fd8dc836b2c1bced6824c98a88cc0e6014cce721"
+    },
+    {
+      "path": "reports/baseline/baseline_report.md",
+      "size_bytes": 13810,
+      "sha256": "bff33b09fe0f31f3b325fe7f569fbbe7b05582199c1f2896fa91a3db300ba2b3"
+    },
+    {
+      "path": "reports/baseline/confusion_matrix.png",
+      "size_bytes": 96550,
+      "sha256": "5c749cb1db5167f155566c220fba689d7f6e05c15fe5970e4e684e0e339327ce"
+    },
+    {
+      "path": "reports/baseline/model_comparison.png",
+      "size_bytes": 169428,
+      "sha256": "b51ae59999f2d7901c41d1d42d7e8755371eec606d0f96260d81fbf243e2cd5f"
+    },
+    {
+      "path": "reports/baseline/source_slice_metrics.json",
+      "size_bytes": 1869,
+      "sha256": "ba13e3354a1ec7588feb6ee52334f16a124e39cf6da2b61d036eeff44cba4e93"
+    },
+    {
+      "path": "reports/baseline/test_results.json",
+      "size_bytes": 653,
+      "sha256": "4f3341573703e8b55f49f7f88d9c229aeb4e465d2e1680f7a7d1cf7509074852"
+    },
+    {
+      "path": "reports/baseline/validation_errors_30.csv",
+      "size_bytes": 13265,
+      "sha256": "77efdf24847683593f23e72b5d4279105db14acad6e0567f671c8f1a2135a85e"
+    },
+    {
+      "path": "reports/baseline/validation_results.json",
+      "size_bytes": 9877,
+      "sha256": "f34e878c2f7e9bd26287ba58a91960a581ef9bdc932099f431e30047255ff011"
+    },
+    {
+      "path": "logs/phase2_ablations.log",
+      "size_bytes": 20833,
+      "sha256": "f415087b8e05e7b139aa1fa6cc8788cf0bc69d69cdb88f13398b9da9443d5bf7"
+    },
+    {
+      "path": "logs/phase2_tier2_berturk.log",
+      "size_bytes": 1036,
+      "sha256": "e13a33b76e482c975d4403a7c7c60ffef727188696f0d559e10c7eef3341e058"
+    },
+    {
+      "path": "logs/phase2_tier2_xai.log",
+      "size_bytes": 2259,
+      "sha256": "b6b427b219226b407fdba2fe01f3f2387491ce445a29f778d0b7f0d4c322b1b3"
+    },
+    {
+      "path": "data/processed/test_checksum.sha256",
+      "size_bytes": 65,
+      "sha256": "f0229ba71a9b4ae364a750f321d585595c5f5ccc449ee403fa94c85867c4f261"
+    },
+    {
+      "path": "data/processed/test_membership.sha256",
+      "size_bytes": 65,
+      "sha256": "4559527991f840835b8b8baf3e9e1c015db2188e0d5e23e0f2019943c80d36c1"
+    },
+    {
+      "path": "data/tier2/tier2_checksum.sha256",
+      "size_bytes": 65,
+      "sha256": "05edda603e4a1dc6d58a747a82e4b7a838b686c8a1c57fd687839c242f53e557"
+    },
+    {
+      "path": "data/tier2/tier2_membership.sha256",
+      "size_bytes": 65,
+      "sha256": "0bc44373c290e7d69f198e980b391abd7fefa4ed12cd613cb8cd217a9ad8fd8b"
+    },
+    {
+      "path": "models/berturk/selected_model/experiment_config.json",
+      "size_bytes": 398,
+      "sha256": "3e7892f9896b667d8055f4b78862984fce6d63851d2d6d88d97caf3b3fc132b1"
+    }
+  ]
+}

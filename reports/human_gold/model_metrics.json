@@ -1,0 +1,209 @@
+{
+  "n_total": 300,
+  "sensitivity_n_excluded": 8,
+  "sensitivity_n_retained": 292,
+  "overall_all_300": {
+    "tfidf_combined": {
+      "n": 300,
+      "support_clean": 105,
+      "support_toxic": 195,
+      "accuracy": 0.5067,
+      "macro_f1": 0.5049,
+      "precision_clean": 0.3991,
+      "recall_clean": 0.8095,
+      "f1_clean": 0.5346,
+      "precision_toxic": 0.7701,
+      "recall_toxic": 0.3436,
+      "f1_toxic": 0.4752,
+      "confusion_matrix": [
+        [
+          85,
+          20
+        ],
+        [
+          128,
+          67
+        ]
+      ],
+      "average_precision": 0.7768,
+      "roc_auc": 0.6665
+    },
+    "berturk_cased": {
+      "n": 300,
+      "support_clean": 105,
+      "support_toxic": 195,
+      "accuracy": 0.5733,
+      "macro_f1": 0.5732,
+      "precision_clean": 0.4392,
+      "recall_clean": 0.7905,
+      "f1_clean": 0.5646,
+      "precision_toxic": 0.8018,
+      "recall_toxic": 0.4564,
+      "f1_toxic": 0.5817,
+      "confusion_matrix": [
+        [
+          83,
+          22
+        ],
+        [
+          106,
+          89
+        ]
+      ],
+      "average_precision": 0.7972,
+      "roc_auc": 0.7153
+    },
+    "berturk_uncased": {
+      "n": 300,
+      "support_clean": 105,
+      "support_toxic": 195,
+      "accuracy": 0.5067,
+      "macro_f1": 0.5029,
+      "precision_clean": 0.4027,
+      "recall_clean": 0.8476,
+      "f1_clean": 0.546,
+      "precision_toxic": 0.7975,
+      "recall_toxic": 0.3231,
+      "f1_toxic": 0.4599,
+      "confusion_matrix": [
+        [
+          89,
+          16
+        ],
+        [
+          132,
+          63
+        ]
+      ],
+      "average_precision": 0.7996,
+      "roc_auc": 0.7242
+    },
+    "distilberturk_cased": {
+      "n": 300,
+      "support_clean": 105,
+      "support_toxic": 195,
+      "accuracy": 0.5233,
+      "macro_f1": 0.52,
+      "precision_clean": 0.4136,
+      "recall_clean": 0.8667,
+      "f1_clean": 0.56,
+      "precision_toxic": 0.825,
+      "recall_toxic": 0.3385,
+      "f1_toxic": 0.48,
+      "confusion_matrix": [
+        [
+          91,
+          14
+        ],
+        [
+          129,
+          66
+        ]
+      ],
+      "average_precision": 0.7844,
+      "roc_auc": 0.7095
+    }
+  },
+  "sensitivity_excluding_ambiguous_or_low": {
+    "tfidf_combined": {
+      "n": 292,
+      "support_clean": 97,
+      "support_toxic": 195,
+      "accuracy": 0.5,
+      "macro_f1": 0.4992,
+      "precision_clean": 0.3816,
+      "recall_clean": 0.8144,
+      "f1_clean": 0.5197,
+      "precision_toxic": 0.7882,
+      "recall_toxic": 0.3436,
+      "f1_toxic": 0.4786,
+      "confusion_matrix": [
+        [
+          79,
+          18
+        ],
+        [
+          128,
+          67
+        ]
+      ],
+      "average_precision": 0.7927,
+      "roc_auc": 0.6764
+    },
+    "berturk_cased": {
+      "n": 292,
+      "support_clean": 97,
+      "support_toxic": 195,
+      "accuracy": 0.5616,
+      "macro_f1": 0.5606,
+      "precision_clean": 0.4144,
+      "recall_clean": 0.7732,
+      "f1_clean": 0.5396,
+      "precision_toxic": 0.8018,
+      "recall_toxic": 0.4564,
+      "f1_toxic": 0.5817,
+      "confusion_matrix": [
+        [
+          75,
+          22
+        ],
+        [
+          106,
+          89
+        ]
+      ],
+      "average_precision": 0.8004,
+      "roc_auc": 0.7012
+    },
+    "berturk_uncased": {
+      "n": 292,
+      "support_clean": 97,
+      "support_toxic": 195,
+      "accuracy": 0.4932,
+      "macro_f1": 0.4912,
+      "precision_clean": 0.3803,
+      "recall_clean": 0.8351,
+      "f1_clean": 0.5226,
+      "precision_toxic": 0.7975,
+      "recall_toxic": 0.3231,
+      "f1_toxic": 0.4599,
+      "confusion_matrix": [
+        [
+          81,
+          16
+        ],
+        [
+          132,
+          63
+        ]
+      ],
+      "average_precision": 0.807,
+      "roc_auc": 0.7199
+    },
+    "distilberturk_cased": {
+      "n": 292,
+      "support_clean": 97,
+      "support_toxic": 195,
+      "accuracy": 0.5103,
+      "macro_f1": 0.5086,
+      "precision_clean": 0.3915,
+      "recall_clean": 0.8557,
+      "f1_clean": 0.5372,
+      "precision_toxic": 0.825,
+      "recall_toxic": 0.3385,
+      "f1_toxic": 0.48,
+      "confusion_matrix": [
+        [
+          83,
+          14
+        ],
+        [
+          129,
+          66
+        ]
+      ],
+      "average_precision": 0.7903,
+      "roc_auc": 0.703
+    }
+  }
+}

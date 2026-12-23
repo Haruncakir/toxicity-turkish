@@ -1,0 +1,76 @@
+{
+  "source_sha256": {
+    "tier2_human_adjudicated_csv": "f8ebafe8bfd19e763c4743d50201fa4d60043cc639298867e6af969b0017a427",
+    "tier2_locked_parquet": "ad8af14aaf92e88b8765cecc34bed047cbcdd72fa1cc01082527747f98a681fb",
+    "annotator_1_completed_csv": "10dd21a9ddd47d068710e55a2399d63fe52269c7f592ad93039b1621068b772f",
+    "annotator_2_completed_csv": "2a8d2aeb9e6e85beea533cdbf4acc8fe36fc1f2bcbf07fa7e729a4cbfac23a18",
+    "adjudication_worksheet_csv": "f2e88e2297978e1aaea1b0a82b44174103a0b1e5ab3288d06eea89ac852ed58e"
+  },
+  "record_integrity": {
+    "n_rows": 300,
+    "n_unique_record_ids": 300,
+    "columns_count": 49,
+    "exact_id_parity_with_tier2_locked": true,
+    "exact_text_equality_with_tier2_locked": true,
+    "missing_annotation_values": 0,
+    "cross_field_consistency_passed": true
+  },
+  "distributions": {
+    "label_binary": {
+      "1": 195,
+      "0": 105
+    },
+    "interpretation_category": {
+      "explicit_attack": 93,
+      "implicit_attack": 55,
+      "sarcastic_attack": 47,
+      "easy_clean": 47,
+      "hard_negative_clean": 45,
+      "ambiguous": 8,
+      "harmless_sarcasm": 5
+    },
+    "targeted_hostility": {
+      "1": 195,
+      "0": 97,
+      "unclear": 8
+    },
+    "target_type": {
+      "individual": 168,
+      "none": 97,
+      "social_group": 27,
+      "unclear": 8
+    },
+    "is_implicit": {
+      "0": 198,
+      "1": 102
+    },
+    "is_sarcastic": {
+      "0": 245,
+      "1": 55
+    },
+    "is_hard_negative": {
+      "0": 250,
+      "1": 50
+    },
+    "annotator_confidence": {
+      "high": 283,
+      "medium": 9,
+      "low": 8
+    },
+    "ambiguous_count": 8,
+    "low_confidence_count": 8
+  },
+  "rationale_integrity": {
+    "toxic_with_non_empty_rationales": 195,
+    "toxic_with_empty_rationales": 0,
+    "clean_with_non_empty_rationales": 0,
+    "total_rationale_spans": 247,
+    "span_substrings_verified": 247
+  },
+  "adjudication_provenance": {
+    "records_adjudicated": 50,
+    "total_disputed_field_decisions": 208,
+    "unresolved_disagreements": 0,
+    "provenance_mismatches": 0
+  }
+}

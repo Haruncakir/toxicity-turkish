@@ -5,9 +5,10 @@
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Course:** CSE 484 / CSE 654 Natural Language Processing — Fall 2026  
-**Institution:** Gebze Technical University, Department of Computer Engineering  
-**Team Members:**
+- **Course:** CSE 484 / CSE 654 Natural Language Processing — Fall 2026
+- **Institution:** Gebze Technical University, Department of Computer Engineering
+- **Repository:** `https://github.com/Haruncakir/toxicity-turkish`
+- **Team Members:**
 - **Ahmet Furkan Hazar** (26420101019) – CSE 654 (*Research Lead*)
 - **Ahmet Harun Çakır** (26420101002) – CSE 654
 - **Orhun Gökdemir** (254201008011) – CSE 654
@@ -15,174 +16,170 @@
 
 ---
 
-## 1. Research Overview & The Two-Tier Architecture
+## 1. Research Objective & Two-Tier Architecture
 
 ### 1.1 Primary Research Question (Unchanged from Proposal)
 > *"Can a Turkish BERTurk classifier fine-tuned on offensive-language labels improve macro-F1 on a manually annotated, held-out set of implicitly targeted or sarcastic attacks over a TF-IDF + logistic-regression baseline, and do token-level SHAP explanations identify human-annotated attack cues?"*
 
 **Pre-Registered Negative Result ("No") Conditions:**
-1. **Performance Gate:** Fine-tuned BERTurk fails to achieve a statistically significant Macro-F1 improvement over the linear baseline on the held-out implicit attack benchmark ($\Delta \le 0$, $p \ge 0.05$, or 95% bootstrap CI includes zero).
-2. **Explainability Gate:** Token-level SHAP explanation highlights fail to overlap annotators' marked rationale cues better than an empirical random-token baseline.
+1. **Performance Gate:** Fine-tuned BERTurk fails to achieve a practically and statistically meaningful Macro-F1 improvement over TF-IDF on implicit/sarcastic attacks, evaluated under strict paired bootstrap practical significance (`CI_lower >= 0.020`, `Delta_min = 0.020`).
+2. **Explainability Gate:** Token-level SHAP explanations fail to overlap human-annotated attack rationale spans better than an empirical matched random-word baseline.
 
-### 1.2 Two-Tier Strategy & Scientific Boundary Notice
-During our dataset audit, we observed that public Turkish toxicity datasets capture broad, explicit toxicity and contain significant machine-translation artifacts (~45.8% translated Jigsaw Wikipedia discussions), with zero annotations for implicit attacks or token rationales.
+### 1.2 Two-Tier Data Strategy & Provenance Notice
+Public Turkish toxicity datasets capture mostly overt/explicit toxicity and contain machine-translation artifacts (~45.8% translated Jigsaw Wikipedia comments), with no labels for implicit attacks or human token-level rationales. Team 07 therefore implemented a **two-tier architecture**:
 
-To preserve scientific rigor, Team 07 established a **source-aware two-tier architecture**:
-* **Tier 1 (Completed for Mid-Project):** Broad binary Turkish toxicity classification on a verified, deduplicated, source-stratified corpus of $N = 84,866$ records. Establishes the foundational model pipeline and classical/deep baseline benchmarks.
-* **Tier 2 (Underway for Final Milestone):** A dedicated, double-annotated evaluation benchmark of 300 standalone Turkish posts capturing implicit attacks, sarcastic mockery, conversational hard negatives (proverbs, negated insults), and token-level human rationale spans.
+- **Tier 1 (Broad Toxicity Training & Evaluation, $N = 84,866$):** Deduplicated, source-stratified corpus combining `Overfit-GM/turkish-toxic-language` and Kaggle 6-class Turkish tweets (`train = 63,650`, `val = 12,731`, `test = 8,485`).
+- **Tier 2 (Diagnostic Stress Test with Independent Human Gold Labels & Rationale Spans, $N = 300$):** 300 standalone Turkish utterances (`5–14` words each) originally drafted with AI assistance as a controlled synthetic diagnostic stress test (`construction_type: llm_drafted_synthetic_diagnostic_stress_test`), subsequently **independently dual-annotated and adjudicated by two human annotators** (`195` toxic, `105` clean; `247` human character-offset rationale spans across all `195` toxic records).
 
 > [!IMPORTANT]
-> **Scientific Scope Boundary:** Tier 1 measures broad toxicity only. High accuracy on Tier 1 does **not** prove that BERTurk can detect implicit attacks or sarcasm. That claim requires evaluation on the held-out Tier 2 benchmark.
+> **Scientific Scope & Provenance Boundary:**
+> 1. Tier 2 consists of **AI-drafted synthetic diagnostic examples independently annotated and adjudicated by humans**. It is **not** a naturally sampled Turkish social-media corpus.
+> 2. Fine-tuning on broad Tier 1 toxicity does **not** enable reliable implicit or sarcastic attack detection: BERTurk **does not** improve over TF-IDF on human-annotated implicit or sarcastic attacks.
 
 ---
 
-## 2. Experimental Results Summary
+## 2. Verified Experimental Results
 
-All models were evaluated on the **cryptographically locked test set** ($N = 8,485$ samples, physical SHA-256 `1c5408ba...`, semantic SHA-256 `7bd973c2...`):
+*(All precision-recall curve summaries use scikit-learn `average_precision_score` and are reported strictly as **Average Precision (AP)**, never trapezoidal PR-AUC. Practical significance uses strict `CI_lower >= 0.020` across $B = 10,000$ paired bootstrap resamples with `seed = 42` and Laplace one-sided $p = (k_{\le 0} + 1)/(B + 1)$.)*
 
-| Evaluation Metric | Baseline: TF-IDF + LogReg ($C=10.0$) | BERTurk (`dbmdz/bert-base-turkish-cased`) | Difference ($\Delta$) | Practical Threshold ($\Delta_{\min} = 0.020$) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Macro-F1** (Primary) | 0.9393 | **0.9654** | **+0.0261** | **PASSED (+0.0061 margin)** |
-| **Accuracy** | 0.9393 | **0.9655** | **+0.0262** | PASSED |
-| **Toxic Recall** | 0.9271 | **0.9809** | **+0.0538** | Substantial Gain |
-| **Toxic F1** | 0.9400 | **0.9668** | +0.0268 | — |
-| **Average Precision (AP)**| **0.9862** | 0.9854 | -0.0008 | Comparable |
-| **ROC-AUC** | 0.9851 | **0.9906** | **+0.0055** | — |
+### 2.1 Tier 1 Broad Toxicity Test Set ($N = 8,485$)
 
-### Key Experimental Insights:
-1. **Statistical Significance ($B = 10,000$ Paired Bootstrap, Seed 42):**
-   * Observed Difference: $\Delta = \mathbf{+0.0261}$
-   * 95% Bootstrap CI: **$[+0.0207, +0.0317]$**
-   * Empirical Bootstrap $p$-value: $p = 1 / 10,001 \approx \mathbf{0.00010}$ ($p < 0.001$).
-   * Practical Significance: The lower bound ($+0.0207$) strictly exceeds $\Delta_{\min} = 0.020$.
-2. **False Negative Collapse:** False Negatives dropped from **317 to 83**—a **73.8% reduction in missed toxic comments**, raising Toxic Recall from 92.71% to **98.09%**.
-3. **Consistent Multi-Domain Gains:**
-   * **Native Twitter ($N = 4,916$):** Baseline $0.9373 \to$ BERTurk **$0.9620$** ($\Delta = +0.0247$).
-   * **Jigsaw Wikipedia ($N = 3,560$):** Baseline $0.9397 \to$ BERTurk **$0.9688$** ($\Delta = +0.0291$).
-4. **Error Analysis (30 Curated Cases):** Lexical models fail on implicit curses (*"kanı kurusun"*), metaphors (*"lağım medyası"*), and trigger false alarms on negated trigger words (*"aptal değiliz"*) and benign proverbs (*"ağır sözü kaldırmaz"*).
+| Model | Macro-F1 | Accuracy | Toxic Recall | AP | ROC-AUC | vs. Reference |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **TF-IDF Word (1–2) + Char `char_wb` (3–5) + LogReg ($C=10$)** | 0.9393 | 0.9393 | 0.9271 | 0.9862 | 0.9851 | Reference baseline |
+| **BERTurk Cased (`dbmdz/bert-base-turkish-cased`)** | 0.9654 | 0.9655 | **0.9809** | 0.9854 | 0.9906 | $\Delta = +0.0261$ vs. TF-IDF (`CI [+0.0207, +0.0317]`, $p = 0.0001$, passes `CI_lower >= 0.020`) |
+| **BERTurk Uncased (`dbmdz/bert-base-turkish-uncased`)** | **0.9679** | **0.9679** | 0.9637 | **0.9947** | **0.9946** | $\Delta = +0.0025$ vs. Cased (`CI [-0.0015, +0.0065]`, $p = 0.1070$) |
+| **DistilBERTurk Cased (`dbmdz/distilbert-base-turkish-cased`)** | 0.9583 | 0.9583 | 0.9586 | 0.9925 | 0.9921 | $\Delta = -0.0072$ vs. Cased (`CI [-0.0113, -0.0029]`, $p = 0.9995$) |
 
----
+### 2.2 Tier 2 Human-Adjudicated Benchmark ($N = 300$; Sensitivity $N = 292$)
 
-## 3. Mid-Project Deliverables
+| Evaluation Population | TF-IDF Macro-F1 | BERTurk Cased Macro-F1 | Uncased BERTurk | DistilBERTurk Cased | BERTurk Cased vs. TF-IDF $\Delta$ (95% CI, Laplace $p$) |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **All Human Gold ($N = 300$, `105/195`)** | 0.5049 | **0.5732** | 0.5029 | 0.5200 | `+0.0683` (`[+0.0225, +0.1144]`, $p = 0.0027$, passes `CI_lower >= 0.020`) |
+| **Sensitivity ($N = 292$, excl. 8 `ambiguous`/`low`)** | 0.4992 | **0.5606** | 0.4912 | 0.5086 | `+0.0615` (`[+0.0148, +0.1085]`, $p = 0.0040$, `CI_lower < 0.020`) |
+| **Human Explicit vs. Easy Clean ($n = 140$)** | 0.7128 | **0.8794** | 0.7478 | 0.7478 | **`+0.1666`** (`[+0.1051, +0.2327]`, $p = 0.0001$, passes) |
+| **Human Implicit vs. Hard Negative ($n = 152$)** | **0.2877** | 0.2527 | 0.2243 | 0.2607 | **`-0.0350`** (`[-0.0997, +0.0300]`, $p = 0.8480$, inconclusive) |
+| **Human Sarcastic Attacks vs. Hard Negative ($n = 97$)** | **0.3891** | 0.3082 | 0.3005 | 0.3301 | **`-0.0809`** (`[-0.1707, +0.0087]`, $p = 0.9632$, inconclusive) |
 
-All formal mid-project milestone materials are committed to the repository:
+- **Human-Slice Detection Recall & Hard-Negative FPR:** BERTurk Cased recalls `83.87%` (`78/93`) of explicit attacks vs. TF-IDF `59.14%` (`55/93`), but only **`10.78%` (`11/102`)** of implicit toxic attacks (TF-IDF `11.76%`, `12/102`) and **`14.29%` (`7/49`)** of toxic sarcastic utterances (TF-IDF `20.41%`, `10/49`), while incurring a `42.0%` (`21/50`) false-positive rate on `hard_negative_clean` (TF-IDF `32.0%`, `16/50`).
+- **Ablation Confounder Note:** On human gold (`all_300`), `berturk_uncased` (`0.5029`, $\Delta = -0.0702$, $p = 1.0$) and `distilberturk_cased` (`0.5200`, $\Delta = -0.0532$) score significantly lower than `berturk_cased`; however, `berturk_uncased` uses a separate pretrained checkpoint and strips Turkish diacritics (`ç, ğ, ö, ş, ü`, `İ/I`), confounding orthographic casing with diacritic loss and checkpoint differences.
 
-- **Presentation PDF:** [`Team07_MidProject.pdf`](Team07_MidProject.pdf) (14 pages: 10 talk slides + 4 graded Project Card appendix slides).
-- **Presentation Source:** [`Team07_MidProject.pptx`](Team07_MidProject.pptx) (Editable widescreen 16:9 presentation deck).
-- **Source Markdown & Project Card:** [`docs/mid_project_report.md`](docs/mid_project_report.md) (Complete slide transcripts, all 12 Project Card fields, citations, and error taxonomy).
-- **High-Resolution Figures:** [`reports/mid_project/`](reports/mid_project/) (Source splits, comparative bar chart, confusion matrices, error taxonomy).
-- **Research Phase Reports:**
-  - Data Preprocessing Report: [`docs/data/preprocessing_report.md`](docs/data/preprocessing_report.md)
-  - Baseline Evaluation Report: [`reports/baseline/baseline_report.md`](reports/baseline/baseline_report.md)
-  - BERTurk Evaluation Report: [`reports/berturk/berturk_report.md`](reports/berturk/berturk_report.md)
+### 2.3 SHAP Explainability: Faithfulness vs. Human-Rationale Plausibility
+
+- **Intrinsic Faithfulness (Phase 2/3, $N = 300$, `character_offset_v1`):** Partition SHAP (`[MASK]`) achieves highest Comprehensiveness (`0.3968` frac / `0.4081` fixed) and lowest Sufficiency (`0.0068` / `0.0050`) vs. Integrated Gradients (`0.3032` / `0.0560`), Input $\times$ Gradient (`0.1424` / `0.2339`), and matched 20-trial random baseline (`0.1128` / `0.2785`).
+- **Human-Rationale Plausibility (Phase 4, $N = 195$ toxic items, positive toxic SHAP scores `> 0` vs. `1,000`-trial matched random baseline, `seed = 42`):**
+
+| Stratum ($n$) | Token MAP (SHAP vs. Random) | Fixed $k=1$ F1 ($\Delta$, 95% CI, Laplace $p$) | Fixed $k=2$ F1 ($\Delta$, 95% CI, Laplace $p$) | Summary |
+| :--- | :---: | :---: | :---: | :--- |
+| **All Toxic ($n = 195$)** | **0.8188 vs. 0.7672** (`+0.0517`, $p=0.0001$) | `+0.0526` (`[+0.0241, +0.0823]`, $p=0.0003$) | `+0.0697` (`[+0.0381, +0.1012]`, $p=0.0001$) | Driven by explicit attacks |
+| **Explicit Attacks ($n = 93$)** | **0.8705 vs. 0.7229** (`+0.1476`, $p=0.0001$) | `+0.1749` (`[+0.1362, +0.2156]`, $p=0.0001$) | `+0.1838` (`[+0.1358, +0.2331]`, $p=0.0001$) | Strong positive alignment |
+| **Implicit Attacks ($n = 55$)** | **0.6786 vs. 0.7291** (`-0.0505`, $p=0.9999$) | **`-0.0793`** (`[-0.1195, -0.0365]`, $p=0.9995$) | **`-0.0493`** (`[-0.0940, -0.0050]`, $p=0.9848$) | Worse than random baseline |
+| **Sarcastic Attacks ($n = 47$)** | **0.8808 vs. 0.8993** (`-0.0185`, $p=0.9009$) | **`-0.0350`** (`[-0.0664, -0.0048]`, $p=0.9899$) | `-0.0167` (`[-0.0501, +0.0172]`, $p=0.8375$) | Fails to beat random baseline |
 
 ---
 
-## 4. System & Runtime Requirements
+## 3. Source Datasets, Licenses & Local Paths
 
-- **Operating System:** Linux x86_64 (tested on Ubuntu 24.04 / Zorin OS 18.1)
-- **Python Version:** `>=3.11,<3.13` (CPython 3.11.18 managed by `uv`)
-- **Package & Dependency Manager:** [uv](https://docs.astral.sh/uv/) (`>=0.5.0`, tested with `0.13.7`)
-- **Hardware Acceleration:** NVIDIA GPU supporting CUDA 12.x/13.x (tested on NVIDIA GeForce RTX 4070 Laptop GPU, 8GB VRAM, Driver 580.178.04)
+Raw datasets, processed `.parquet` files, Tier 2 locked text files, completed human annotation worksheets, model checkpoints (`.safetensors` / `.joblib`), and prediction CSVs containing raw text are intentionally excluded from Git via [`.gitignore`](.gitignore).
+
+| Dataset | Source & URL | License | Expected Local Path | Raw Count |
+| :--- | :--- | :--- | :--- | :---: |
+| **Overfit-GM Turkish Toxic Language** | [`Overfit-GM/turkish-toxic-language`](https://huggingface.co/datasets/Overfit-GM/turkish-toxic-language) (Hugging Face) | **Apache 2.0** | `data/raw/overfit_gm/turkish_toxic_language.csv` | 77,800 |
+| **Kaggle 6-Class Turkish Tweets** | [`smailsariteke/trke-tweetlerin-6-snfa-gre-etiketlenmesi`](https://www.kaggle.com/datasets/smailsariteke/trke-tweetlerin-6-snfa-gre-etiketlenmesi) | **ODbL** (Open Database License) | `data/raw/kaggle_tweets/Veri_Seti_10000.xlsx` | 9,999 |
+| **Tier 1 Processed Splits** | Generated via `scripts/run_prepare_data.py` | Derived (`seed=42`) | `data/processed/{train,val,test}.parquet` | 84,866 |
+| **Tier 2 Locked Diagnostic Benchmark** | AI-drafted stress test prepared via `scripts/run_prepare_tier2.py` | Project internal (excluded from Git) | `data/tier2/tier2_locked.parquet` | 300 |
+| **Human-Adjudicated Tier 2 Gold** | Dual blind human annotations + 50-row adjudication via `scripts/evaluate_human_annotations.py` | Project internal (excluded from Git) | `data/annotation_review/adjudication_v2/tier2_human_adjudicated.csv` | 300 |
 
 ---
 
-## 5. Quickstart & Installation
+## 4. Models, Environment, Hardware & Random Seeds
 
-All dependencies are locked in `uv.lock`.
+- **Models & Pinned Checkpoints:**
+  - `dbmdz/bert-base-turkish-cased` (`revision: b6e1de16c983e0f2c70664591ea3f22810072608`, `110,617,346` params, cased)
+  - `dbmdz/bert-base-turkish-uncased` (`revision: 6cb8cd880acc872c83bc4c17a9c18373e29121a9`, `110,618,882` params, strips diacritics)
+  - `dbmdz/distilbert-base-turkish-cased` (`revision: 7428562b0b69593fd3b2e373a9e33d87a84b761f`, `68,090,114` params, 6 layers)
+- **Python & Locked Library Versions (`uv.lock`):** Python `3.11.18` (`>=3.11,<3.13`), PyTorch `2.6.0+cu124`, Transformers `5.22.2`, scikit-learn `1.9.1`, SHAP `0.51.0`, Datasets `5.2.0`, Pandas `3.1.1`, NumPy `2.4.6`.
+- **Hardware Used:** Linux x86_64 with NVIDIA GeForce RTX 4070 Laptop GPU (8 GB VRAM, CUDA 12.4 PyTorch runtime).
+- **Random Seeds:** Master `RANDOM_SEED = 42` across Tier 1 partitioning, TF-IDF baseline, BERTurk & ablation fine-tuning, paired bootstraps (`B = 10,000`), faithfulness random trials (`20`), and SHAP plausibility random trials (`1,000`); blind annotation worksheet permutation seeds `101` (Annotator 1) and `202` (Annotator 2).
 
-### 5.1 Install uv
+---
+
+## 5. Installation, Human Annotation Workflow & Reproduction
+
+### 5.1 Environment Setup
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
-```
-
-### 5.2 Sync Dependencies
-```bash
 uv sync --all-groups
 ```
 
-### 5.3 Verify Environment & GPU Detection
+### 5.2 Reproducing the Main Phase 4 Human-Gold & SHAP Plausibility Tables
+Once the excluded datasets, trained model predictions (`reports/tier2/*_predictions.csv`, `reports/ablations/*_predictions.csv`), SHAP attributions (`reports/tier2/xai/partition_shap_attributions.jsonl`), and finalized human gold CSV (`data/annotation_review/adjudication_v2/tier2_human_adjudicated.csv`) are present in their expected local paths, the complete Phase 4 integrity audit, human-gold model/slice/bootstrap tables, SHAP plausibility vs. 1,000-trial random baseline, and error comparison reproduce via a single command:
+
 ```bash
-uv run python -c "import torch; print('CUDA Available:', torch.cuda.is_available()); print('Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+uv run python scripts/run_phase4_human_gold_eval.py
 ```
 
----
+*(Reproduction note: Because raw/processed datasets, checkpoints, raw prediction CSVs, XAI JSONL attributions, and human annotation files are excluded from GitHub, end-to-end training and Tier 2 inference require first downloading the raw public datasets and staging/running the upstream pipeline steps below.)*
 
-## 6. End-to-End Reproduction Commands
-
-Every result reported in our mid-project submission can be reproduced with a single command:
-
+### 5.3 Full Upstream Pipeline & Human Annotation Commands
 ```bash
-# 1. Run deterministic data preparation and cryptographic hash validation
+# Tier 1 dataset acquisition & deterministic split (requires network access)
+uv run python scripts/download_raw_data.py
 uv run python scripts/run_prepare_data.py
 
-# 2. Train and evaluate the classical TF-IDF + Logistic Regression baseline
+# Tier 1 models (TF-IDF baseline + BERTurk Cased)
 uv run python scripts/run_tfidf_baseline.py
+uv run python scripts/run_berturk.py
 
-# 3. Evaluate the fine-tuned BERTurk model, compute source slices, and run 10,000 paired bootstraps
-uv run python scripts/run_berturk.py --eval-only
+# Tier 2 predictions, XAI faithfulness/attributions & architecture ablations (GPU)
+uv run python scripts/run_tier2_baseline.py
+uv run python scripts/run_tier2_berturk.py
+uv run python scripts/run_tier2_xai.py
+uv run python scripts/run_ablations.py
 
-# 4. Generate the official presentation deck (Team07_MidProject.pptx)
-uv run --with python-pptx python scripts/generate_presentation.py
+# Human annotation agreement, blind adjudication export & deterministic gold assembly
+uv run python scripts/evaluate_human_annotations.py \
+    --a1 data/annotation_review/annotator_1_completed.csv \
+    --a2 data/annotation_review/annotator_2_completed.csv \
+    --out-dir data/annotation_review/adjudication_v2
 
-# 5. Run the comprehensive automated test suite (34 unit tests)
+uv run python scripts/evaluate_human_annotations.py \
+    --a1 data/annotation_review/annotator_1_completed.csv \
+    --a2 data/annotation_review/annotator_2_completed.csv \
+    --out-dir data/annotation_review/adjudication_v2 \
+    --assemble-from data/annotation_review/adjudication_v2/adjudication_worksheet.csv \
+    --gold-out data/annotation_review/adjudication_v2/tier2_human_adjudicated.csv
+
+# Automated tests & lint verification on current codebase
 uv run pytest -v
-
-# 6. Check linting and code quality
-uv run ruff check .
+uv run ruff check scripts/run_phase4_human_gold_eval.py tests/test_phase4_human_gold.py
 ```
 
 ---
 
-## 7. Project Structure
+## 6. Scientific Audit Reports & Documentation Index
 
-```text
-.
-├── Team07_MidProject.pdf          # Final submission presentation PDF (14 slides)
-├── Team07_MidProject.pptx         # Editable presentation source (16:9 widescreen)
-├── Team07_Proposal.pdf            # Approved initial project proposal
-├── pyproject.toml                 # Project metadata and dependency definitions
-├── uv.lock                        # Pinned cryptographic dependency lockfile
-├── README.md                      # Project documentation and reproduction guide
-├── data/
-│   ├── metadata/
-│   │   └── dataset_inventory.json # Raw corpus accounting metadata
-│   └── processed/
-│       ├── manifest.json          # Preprocessing parameters and split hashes
-│       ├── test_checksum.sha256   # Cryptographic lockfile for test.parquet
-│       └── test_membership.sha256 # Cryptographic lockfile for test record IDs
-├── docs/
-│   ├── audit/                     # Initial repository and research design audits
-│   ├── data/                      # Preprocessing, canonicalization, and design reports
-│   └── mid_project_report.md      # Complete text of mid-project talk & Project Card
-├── models/
-│   ├── baselines/                 # Baseline model hyperparameters and configs
-│   └── berturk/                   # BERTurk hyperparameters, tokenizer, and config
-├── reports/
-│   ├── baseline/                  # Baseline evaluation metrics, errors, and curves
-│   ├── berturk/                   # BERTurk evaluation metrics, bootstrap, and curves
-│   └── mid_project/               # High-resolution charts generated for presentation
-├── scripts/
-│   ├── generate_presentation.py   # Script generating Team07_MidProject.pptx
-│   ├── run_prepare_data.py        # Deterministic data preparation CLI
-│   ├── run_tfidf_baseline.py      # TF-IDF baseline training and evaluation CLI
-│   └── run_berturk.py             # BERTurk evaluation and paired bootstrap CLI
-├── src/
-│   └── toxicity_detection/        # Core research package
-│       ├── config.py              # Centralized paths and seed configurations
-│       ├── data/                  # Canonicalization, deduplication, filtering, partitioning
-│       ├── evaluation/            # Metrics, bootstrap, error analysis, plotting
-│       ├── models/                # Baseline and BERTurk architectures and collators
-│       └── training/              # Training loop, seed management, early stopping
-└── tests/                         # Automated test suite (34 passing tests)
-```
+- **Dataset & Mid-Project Audits:** [`docs/data/dataset_inventory.md`](docs/data/dataset_inventory.md), [`docs/data/label_consistency_audit.md`](docs/data/label_consistency_audit.md), [`docs/data/preprocessing_report.md`](docs/data/preprocessing_report.md), [`docs/data/research_design_decisions.md`](docs/data/research_design_decisions.md), [`docs/mid_project_report.md`](docs/mid_project_report.md)
+- **GPU Handoff, XAI Repair & Phase 3 Audits:** [`docs/final_evidence_audit.md`](docs/final_evidence_audit.md), [`docs/xai_alignment_fix_report.md`](docs/xai_alignment_fix_report.md), [`docs/local_gpu_execution_report.md`](docs/local_gpu_execution_report.md), [`docs/phase3_independent_results_audit.md`](docs/phase3_independent_results_audit.md)
+- **Human Annotation Guidelines & Hardening Audits:** [`docs/tier2_human_annotation_guidelines.md`](docs/tier2_human_annotation_guidelines.md), [`docs/phase3_annotation_instructions.md`](docs/phase3_annotation_instructions.md), [`docs/phase3_1_annotation_package_audit.md`](docs/phase3_1_annotation_package_audit.md), [`docs/phase3_2_annotation_consistency_audit.md`](docs/phase3_2_annotation_consistency_audit.md), [`docs/phase3_3_adjudication_pipeline_audit.md`](docs/phase3_3_adjudication_pipeline_audit.md), [`docs/phase3_3_1_cli_assembly_overwrite_fix.md`](docs/phase3_3_1_cli_assembly_overwrite_fix.md)
+- **Phase 4 Human-Gold & SHAP Plausibility Reports:** [`docs/phase4_human_gold_integrity_audit.md`](docs/phase4_human_gold_integrity_audit.md), [`docs/phase4_human_gold_model_evaluation.md`](docs/phase4_human_gold_model_evaluation.md), [`docs/phase4_shap_plausibility_report.md`](docs/phase4_shap_plausibility_report.md), [`docs/phase4_error_analysis.md`](docs/phase4_error_analysis.md)
+- **Machine-Readable Verified Results:** [`reports/final/verified_results.json`](reports/final/verified_results.json), [`reports/human_gold/`](reports/human_gold/)
+
+---
+
+## 7. Known Limitations
+
+1. **Synthetic Tier 2 Origin:** Although independently labeled and adjudicated by humans with high inter-annotator agreement (`96%`, $\kappa = 0.9125$), the 300 Tier 2 texts are AI-drafted diagnostic items (`5–14` words, dense sarcasm spans covering `86.84%` of words) rather than naturally occurring Twitter threads.
+2. **Modest Subgroup Sample Sizes:** Stratified human slices contain `93` explicit, `55` implicit, `47` sarcastic toxic, `50` hard negatives, `5` harmless sarcasm, and `8` ambiguous examples; negative or non-significant contrasts cannot prove true equivalence.
+3. **Domain Mismatch in Tier 1 Training:** Roughly `45.8%` of Tier 1 originates from translated Jigsaw Wikipedia comments rather than native Turkish social media, and Kaggle `Tespit` semantics are empirically inferred (`1 = clean`, `0 = toxic`).
+4. **Ablation Casing Confounders:** `berturk_uncased` differs from `berturk_cased` in pretrained weights and diacritic stripping, preventing pure causal attribution to orthographic casing alone.
+5. **Unreviewed 40-Error Worksheet:** `error_review_40.csv` remains pending qualitative human review and uses non-proportional fixed category quotas.
 
 ---
 
 ## 8. Transparency & AI Assistance Disclosure
 
-In compliance with academic integrity guidelines:
-* **ChatGPT (OpenAI):** Used for initial literature discovery, proposal critical review, and prompt design.
-* **Antigravity (Google DeepMind):** Used as an interactive pair-programming assistant for implementing data cleaning pipelines, PyTorch dynamic padding collators, automated test suites, and formatting document artifacts.
-* **Integrity Commitment:** All experimental data, metrics, error categorizations, and analytical claims were computed directly on host hardware and verified against underlying machine-readable artifacts. No AI tool was permitted to fabricate experimental numbers or simulate human annotations.
+* **ChatGPT (OpenAI):** Literature discovery, proposal critical review, and diagnostic stress-test text drafting (subsequently independently annotated and adjudicated by humans).
+* **Antigravity (Google DeepMind):** Interactive software engineering assistant for data pipelines, XAI offset-alignment repair, automated validation/unit tests, audit reporting, and documentation formatting.
+* **Integrity Commitment:** All model training, GPU inference, human annotations, adjudications, bootstrap statistics, and SHAP plausibility evaluations were computed from real inputs and verified against machine-readable artifacts.

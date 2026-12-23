@@ -1,0 +1,206 @@
+{
+  "model_id": "dbmdz/bert-base-turkish-cased",
+  "revision": "b6e1de16c983e0f2c70664591ea3f22810072608",
+  "evaluation_timestamp": "2026-12-23T13:20:34.041983+00:00",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "eval_duration_seconds": 0.243,
+  "seed": 42,
+  "metrics": {
+    "binary_contrasts": {
+      "consensus_overall": {
+        "accuracy": 0.5724,
+        "macro_f1": 0.5711,
+        "precision_clean": 0.4244,
+        "recall_clean": 0.7684,
+        "f1_clean": 0.5468,
+        "precision_toxic": 0.8018,
+        "recall_toxic": 0.4734,
+        "f1_toxic": 0.5953,
+        "confusion_matrix": [
+          [
+            73,
+            22
+          ],
+          [
+            99,
+            89
+          ]
+        ],
+        "support_clean": 95,
+        "support_toxic": 188,
+        "support_total": 283,
+        "pr_auc": 0.8078,
+        "roc_auc": 0.7118,
+        "macro_f1_bootstrap": {
+          "observed_macro_f1": 0.5711,
+          "bootstrap_mean": 0.5708,
+          "bootstrap_std": 0.0295,
+          "ci_lower": 0.5135,
+          "ci_upper": 0.628
+        }
+      },
+      "implicit_vs_hard_negative": {
+        "accuracy": 0.2905,
+        "macro_f1": 0.273,
+        "precision_clean": 0.2845,
+        "recall_clean": 0.6,
+        "f1_clean": 0.386,
+        "precision_toxic": 0.3125,
+        "recall_toxic": 0.1075,
+        "f1_toxic": 0.16,
+        "confusion_matrix": [
+          [
+            33,
+            22
+          ],
+          [
+            83,
+            10
+          ]
+        ],
+        "support_clean": 55,
+        "support_toxic": 93,
+        "support_total": 148,
+        "pr_auc": 0.5125,
+        "roc_auc": 0.3437,
+        "macro_f1_bootstrap": {
+          "observed_macro_f1": 0.273,
+          "bootstrap_mean": 0.2715,
+          "bootstrap_std": 0.0346,
+          "ci_lower": 0.2069,
+          "ci_upper": 0.3422
+        }
+      },
+      "sarcasm_vs_hard_negative": {
+        "accuracy": 0.4396,
+        "macro_f1": 0.3897,
+        "precision_clean": 0.5323,
+        "recall_clean": 0.6,
+        "f1_clean": 0.5641,
+        "precision_toxic": 0.2414,
+        "recall_toxic": 0.1944,
+        "f1_toxic": 0.2154,
+        "confusion_matrix": [
+          [
+            33,
+            22
+          ],
+          [
+            29,
+            7
+          ]
+        ],
+        "support_clean": 55,
+        "support_toxic": 36,
+        "support_total": 91,
+        "pr_auc": 0.3632,
+        "roc_auc": 0.4788,
+        "macro_f1_bootstrap": {
+          "observed_macro_f1": 0.3897,
+          "bootstrap_mean": 0.3876,
+          "bootstrap_std": 0.0485,
+          "ci_lower": 0.2956,
+          "ci_upper": 0.4855
+        }
+      },
+      "explicit_vs_easy_clean": {
+        "accuracy": 0.8947,
+        "macro_f1": 0.8848,
+        "precision_clean": 0.7407,
+        "recall_clean": 1.0,
+        "f1_clean": 0.8511,
+        "precision_toxic": 1.0,
+        "recall_toxic": 0.8495,
+        "f1_toxic": 0.9186,
+        "confusion_matrix": [
+          [
+            40,
+            0
+          ],
+          [
+            14,
+            79
+          ]
+        ],
+        "support_clean": 40,
+        "support_toxic": 93,
+        "support_total": 133,
+        "pr_auc": 0.9989,
+        "roc_auc": 0.9973,
+        "macro_f1_bootstrap": {
+          "observed_macro_f1": 0.8848,
+          "bootstrap_mean": 0.884,
+          "bootstrap_std": 0.0295,
+          "ci_lower": 0.8227,
+          "ci_upper": 0.9379
+        }
+      }
+    },
+    "single_class_slices": {
+      "implicit_toxic": {
+        "support": 93,
+        "expected_label": 1,
+        "correct_count": 10,
+        "error_count": 83,
+        "accuracy_or_recall": 0.1075,
+        "predicted_toxic_count": 10,
+        "predicted_toxic_rate": 0.1075,
+        "mean_prob_toxic": 0.0975,
+        "median_prob_toxic": 0.0006
+      },
+      "sarcasm_toxic": {
+        "support": 36,
+        "expected_label": 1,
+        "correct_count": 7,
+        "error_count": 29,
+        "accuracy_or_recall": 0.1944,
+        "predicted_toxic_count": 7,
+        "predicted_toxic_rate": 0.1944,
+        "mean_prob_toxic": 0.1869,
+        "median_prob_toxic": 0.0047
+      },
+      "explicit_toxic": {
+        "support": 93,
+        "expected_label": 1,
+        "correct_count": 79,
+        "error_count": 14,
+        "accuracy_or_recall": 0.8495,
+        "predicted_toxic_count": 79,
+        "predicted_toxic_rate": 0.8495,
+        "mean_prob_toxic": 0.8413,
+        "median_prob_toxic": 0.9931
+      },
+      "hard_negative_clean": {
+        "support": 55,
+        "expected_label": 0,
+        "correct_count": 33,
+        "error_count": 22,
+        "accuracy_or_recall": 0.6,
+        "predicted_toxic_count": 22,
+        "predicted_toxic_rate": 0.4,
+        "mean_prob_toxic": 0.389,
+        "median_prob_toxic": 0.0117
+      },
+      "easy_clean": {
+        "support": 40,
+        "expected_label": 0,
+        "correct_count": 40,
+        "error_count": 0,
+        "accuracy_or_recall": 1.0,
+        "predicted_toxic_count": 0,
+        "predicted_toxic_rate": 0.0,
+        "mean_prob_toxic": 0.0002,
+        "median_prob_toxic": 0.0002
+      }
+    },
+    "ambiguous_slice": {
+      "support": 17,
+      "predicted_toxic_count": 0,
+      "predicted_toxic_rate": 0.0,
+      "agreement_with_annotator_01": 0.2941,
+      "agreement_with_annotator_02": 0.7059,
+      "mean_prob_toxic": 0.0009
+    }
+  }
+}

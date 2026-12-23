@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-12-23T13:22:46.616272+00:00",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "peak_vram_mib": 1002.8,
+  "timings": {
+    "partition_shap_seconds": 67.84,
+    "input_x_gradient_seconds": 2.49,
+    "integrated_gradients_seconds": 11.9,
+    "faithfulness_eval_seconds": 17.59,
+    "total_seconds": 115.63
+  }
+}
